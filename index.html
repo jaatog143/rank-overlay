@@ -13,7 +13,6 @@
             --accent-primary: #FF4655;
             --accent-secondary: #FA4454;
             --border-color: #383E46;
-            --glow-color: rgba(255, 70, 85, 0.25);
         }
 
         * {
@@ -52,7 +51,7 @@
             font-weight: bold;
         }
 
-        /* Hero Rank Display */
+        /* Hero Rank Section */
         .hero-banner {
             display: flex;
             align-items: center;
@@ -90,13 +89,13 @@
             background: rgba(0,0,0,0.3);
             border-radius: 50%;
             border: 1px solid var(--border-color);
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: bold;
             text-align: center;
             color: var(--accent-primary);
         }
 
-        /* Controls Grid */
+        /* Grid Controls */
         .controls-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -107,7 +106,7 @@
             background-color: var(--border-color);
             color: var(--text-primary);
             border: none;
-            padding: 10px 14px;
+            padding: 12px 14px;
             border-radius: 6px;
             font-weight: 600;
             font-size: 0.9rem;
@@ -123,10 +122,6 @@
         button.primary {
             background-color: var(--accent-primary);
             color: #fff;
-        }
-
-        button.secondary {
-            background-color: #2F353D;
         }
 
         /* Social Handles Editor */
@@ -196,7 +191,6 @@
             color: #fff;
         }
 
-        /* Launch Overlay Button */
         #launch-overlay-btn {
             width: 100%;
             padding: 14px;
@@ -319,7 +313,7 @@
             rank: 'DIAMOND',
             division: 3,
             rr: 65,
-            div4Mode: 'hide-dia-plus', // Fixed: Default removes Diamond 4
+            div4Mode: 'hide-dia-plus', 
             socials: {
                 kick: { handle: '@jaatog69', rotate: true },
                 ig: { handle: '@imjaatog', rotate: true },
@@ -350,13 +344,7 @@
         // Enforce Division 4 Rule
         function applyDivisionRule() {
             if (state.div4Mode === 'hide-dia-plus') {
-                if (state.rank === 'DIAMOND' && state.division === 4) {
-                    state.division = 3;
-                }
-                if (state.rank === 'ASCENDANT' && state.division === 4) {
-                    state.division = 3;
-                }
-                if (state.rank === 'IMMORTAL' && state.division === 4) {
+                if ((state.rank === 'DIAMOND' || state.rank === 'ASCENDANT' || state.rank === 'IMMORTAL') && state.division === 4) {
                     state.division = 3;
                 }
             } else if (state.div4Mode === 'pc') {
@@ -364,7 +352,7 @@
             }
         }
 
-        // Update UI Text & Elements
+        // Update UI
         function updateUI() {
             document.getElementById('display-rank-name').textContent = `${state.rank} ${state.division}`;
             document.getElementById('display-rank-rr').textContent = `${state.rr} RR`;
@@ -387,7 +375,7 @@
             });
         }
 
-        // Event Listener: Win Button
+        // Win Button Event Listener
         document.getElementById('btn-win').addEventListener('click', () => {
             state.rr += 20;
             if (state.rr >= 100) {
@@ -395,7 +383,6 @@
                 if (state.division < 3 || (state.div4Mode === 'all' && state.division < 4)) {
                     state.division += 1;
                 } else {
-                    // Rank Up
                     const ranks = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'ASCENDANT', 'IMMORTAL'];
                     const idx = ranks.indexOf(state.rank);
                     if (idx < ranks.length - 1) {
@@ -409,7 +396,7 @@
             updateUI();
         });
 
-        // Event Listener: Loss Button
+        // Loss Button Event Listener
         document.getElementById('btn-loss').addEventListener('click', () => {
             state.rr -= 20;
             if (state.rr < 0) {
@@ -417,7 +404,6 @@
                 if (state.division > 1) {
                     state.division -= 1;
                 } else {
-                    // Rank Down
                     const ranks = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'ASCENDANT', 'IMMORTAL'];
                     const idx = ranks.indexOf(state.rank);
                     if (idx > 0) {
@@ -431,7 +417,7 @@
             updateUI();
         });
 
-        // Event Listeners: Division 4 Rule Selection
+        // Division 4 Rule Selection
         document.querySelectorAll('.mode-button').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.mode-button').forEach(b => b.classList.remove('active'));
@@ -443,7 +429,7 @@
             });
         });
 
-        // Event Listeners: Social Handle Inputs
+        // Social Handle Inputs
         ['kick', 'ig', 'yt', 'dc'].forEach(key => {
             document.getElementById(`handle-${key}`).addEventListener('input', (e) => {
                 state.socials[key].handle = e.target.value;
@@ -451,7 +437,7 @@
             });
         });
 
-        // Event Listeners: Social Rotation Toggles
+        // Social Rotation Toggles
         document.querySelectorAll('.rot-toggle').forEach(btn => {
             btn.addEventListener('click', () => {
                 const platform = btn.getAttribute('data-platform');
