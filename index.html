@@ -115,7 +115,7 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: 12px 12px 56px 12px;
+      padding: 12px 12px 60px 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -423,8 +423,8 @@
     .preview-stage {
       border-radius: 14px;
       border: 1px solid var(--border-strong);
-      padding: 32px 14px;
-      min-height: 154px;
+      padding: 36px 14px;
+      min-height: 164px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -460,6 +460,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      overflow: visible;
       transform-origin: center center;
       transition: transform 0.14s ease;
     }
@@ -471,6 +472,40 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    @keyframes glowPulseAura {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.95); }
+    }
+    @keyframes glowPulsePill {
+      0%, 100% { filter: brightness(1.1); }
+      50% { filter: brightness(0.76); }
+    }
+    @keyframes promoFlash {
+      0% { transform: scale(1); filter: brightness(1); }
+      25% { transform: scale(1.06); filter: brightness(1.45) drop-shadow(0 0 22px #34d399); }
+      55% { transform: scale(0.98); filter: brightness(1.15); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    @keyframes demoFlash {
+      0% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-6px); filter: brightness(1.35) drop-shadow(0 0 22px #ff4655); }
+      40% { transform: translateX(6px); filter: brightness(0.85); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+    .overlay-outer.is-blinking .overlay-aura {
+      animation: glowPulseAura var(--blink-dur, 1.8s) ease-in-out infinite;
+    }
+    .overlay-outer.is-blinking .overlay-pill {
+      animation: glowPulsePill var(--blink-dur, 1.8s) ease-in-out infinite;
+    }
+    .overlay-pill.flash-promo {
+      animation: promoFlash 0.85s ease !important;
+    }
+    .overlay-pill.flash-demo {
+      animation: demoFlash 0.75s ease !important;
     }
     .overlay-pill {
       position: relative;
@@ -698,6 +733,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow: visible;
     }
     .fullscreen-bar {
       position: fixed;
@@ -726,6 +762,7 @@
       justify-content: center;
       background: transparent;
       padding: 24px;
+      overflow: visible;
     }
     .toast {
       position: fixed;
@@ -756,7 +793,7 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'jaatog_val_mobile_v7';
+      var STORAGE_KEY = 'jaatog_val_mobile_v8';
       var CDN_BASE = 'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/';
 
       var RANK_ORDER = [
@@ -777,7 +814,7 @@
         RADIANT: '#fde047'
       };
 
-      /* Strict string-keyed lookup: Div 4 safely reuses Div 3's official PNG */
+      /* Strict string-keyed lookup: Div 4 reuses Div 3's official PNG */
       var RANK_TIER_MAP = {
         UNRANKED:  { '0': 0 },
         IRON:      { '1': 3,  '2': 4,  '3': 5,  '4': 5  },
@@ -802,11 +839,11 @@
       ];
 
       var SOCIAL_LIST = [
-        { id: 'instagram', label: 'Instagram', shortLabel: 'IG', defaultHandle: '@imjaatog' },
-        { id: 'youtube', label: 'YouTube', shortLabel: 'YT', defaultHandle: '@imjaatog' },
-        { id: 'kick', label: 'Kick', shortLabel: 'Kick', defaultHandle: '@jaatog69' },
-        { id: 'x', label: 'X', shortLabel: 'X', defaultHandle: '@imjaatog' },
-        { id: 'discord', label: 'Discord', shortLabel: 'DC', defaultHandle: 'discord.gg/6nfMCbA7eu' }
+        { id: 'instagram', label: 'Instagram', defaultHandle: '@imjaatog' },
+        { id: 'youtube', label: 'YouTube', defaultHandle: '@imjaatog' },
+        { id: 'kick', label: 'Kick', defaultHandle: '@jaatog69' },
+        { id: 'x', label: 'X', defaultHandle: '@imjaatog' },
+        { id: 'discord', label: 'Discord', defaultHandle: 'discord.gg/6nfMCbA7eu' }
       ];
 
       var ROT_SPEEDS = [4, 6, 8, 10];
@@ -822,14 +859,19 @@
         todayDate: '',
         winDelta: 22,
         lossDelta: 18,
+        iconMode: 'png',
+        customIcons: {},
         showDivNumber: true,
         showDivBadge: true,
         showTodayRR: true,
         previewBg: 'dark',
         scale: 100,
+        autoScale: true,
         glowEnabled: true,
         glowIntensity: 70,
         glowColor: 'rank',
+        glowBlink: false,
+        glowBlinkSpeed: 'normal',
         showSocial: true,
         socialPlatform: 'youtube',
         socialPos: 'inline',
@@ -852,7 +894,8 @@
           email: '',
           accessToken: '',
           userEmail: '',
-          autoPoll: false
+          autoPoll: false,
+          socialSync: false
         }
       };
 
@@ -860,15 +903,21 @@
       var ui = {
         cleanMode: false,
         fullscreen: false,
+        iconOptsOpen: false,
+        iconCacheBust: 0,
         supabaseOpen: false,
         syncStatus: 'Not connected',
-        deletedBackup: null
+        deletedBackup: null,
+        flashClass: ''
       };
 
       var els = {};
       var rotateTimer = null;
       var pollTimer = null;
       var toastTimer = null;
+      var flashTimer = null;
+      var resizeObserver = null;
+      var resizeRaf = null;
 
       /* ============ UTILITY HELPERS ============ */
 
@@ -887,7 +936,8 @@
         var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
         if (attrs) {
           var keys = Object.keys(attrs);
-          for (var i = 0; i < keys.length; i++) {
+          var i;
+          for (i = 0; i < keys.length; i++) {
             node.setAttribute(keys[i], String(attrs[keys[i]]));
           }
         }
@@ -903,6 +953,7 @@
 
       function showVisibleError(msg) {
         try {
+          if (ui.cleanMode) { return; }
           var root = document.getElementById('errorRoot');
           if (!root) { return; }
           clearNode(root);
@@ -1014,7 +1065,8 @@
 
       function getActiveGlowHex() {
         if (state.glowColor === 'rank') { return getRankColor(state.rank); }
-        for (var i = 0; i < GLOW_COLORS.length; i++) {
+        var i;
+        for (i = 0; i < GLOW_COLORS.length; i++) {
           if (GLOW_COLORS[i].id === state.glowColor && GLOW_COLORS[i].hex) {
             return GLOW_COLORS[i].hex;
           }
@@ -1023,11 +1075,19 @@
       }
 
       function getOfficialIconUrl(rankId, div) {
+        if (state.customIcons && state.customIcons[rankId]) {
+          var custom = String(state.customIcons[rankId]).trim();
+          if (custom.indexOf('http') === 0) { return custom; }
+        }
         var map = RANK_TIER_MAP[rankId] || RANK_TIER_MAP.UNRANKED;
         var key = (rankId === 'UNRANKED' || rankId === 'RADIANT') ? '0' : String(clampDivision(rankId, div) || 1);
         var tierId = map.hasOwnProperty(key) ? map[key] : map['1'];
         if (tierId === undefined) { tierId = 0; }
-        return CDN_BASE + String(tierId) + '/largeicon.png';
+        var url = CDN_BASE + String(tierId) + '/largeicon.png';
+        if (ui.iconCacheBust > 0) {
+          url += '?cb=' + String(ui.iconCacheBust);
+        }
+        return url;
       }
 
       function saveState() {
@@ -1044,14 +1104,15 @@
           if (!parsed || typeof parsed !== 'object') { return; }
           var def = cloneDefault();
           var keys = Object.keys(def);
-          for (var i = 0; i < keys.length; i++) {
-            var k = keys[i];
+          var i, j, k, sk, merged;
+          for (i = 0; i < keys.length; i++) {
+            k = keys[i];
             if (parsed.hasOwnProperty(k) && parsed[k] !== undefined && parsed[k] !== null) {
-              if (k === 'socialHandles' || k === 'supabase') {
-                var merged = def[k];
+              if (k === 'socialHandles' || k === 'supabase' || k === 'customIcons') {
+                merged = def[k];
                 if (typeof parsed[k] === 'object') {
-                  var sk = Object.keys(parsed[k]);
-                  for (var j = 0; j < sk.length; j++) {
+                  sk = Object.keys(parsed[k]);
+                  for (j = 0; j < sk.length; j++) {
                     merged[sk[j]] = parsed[k][sk[j]];
                   }
                 }
@@ -1069,20 +1130,6 @@
         } catch (e) {}
       }
 
-      function copyTextSafe(text) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              showToast('Copied!');
-            }, function () {
-              fallbackCopy(text);
-            });
-            return;
-          }
-        } catch (e) {}
-        fallbackCopy(text);
-      }
-
       function fallbackCopy(text) {
         try {
           var ta = document.createElement('textarea');
@@ -1098,6 +1145,20 @@
         } catch (e) {
           showToast('Copy failed');
         }
+      }
+
+      function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast('Copied!');
+            }, function () {
+              fallbackCopy(text);
+            });
+            return;
+          }
+        } catch (e) {}
+        fallbackCopy(text);
       }
 
       /* ============ SVG ASSETS ============ */
@@ -1131,19 +1192,23 @@
         wrap.style.width = sizePx + 'px';
         wrap.style.height = sizePx + 'px';
 
-        try {
-          var img = document.createElement('img');
-          img.className = 'rank-icon-img';
-          img.alt = getRankLabel(rankId, clamped);
-          img.src = getOfficialIconUrl(rankId, clamped);
-          img.addEventListener('error', function () {
-            if (img.parentNode) {
-              img.parentNode.replaceChild(createFallbackShieldSvg(rankId, sizePx), img);
-            }
-          });
-          wrap.appendChild(img);
-        } catch (e) {
+        if (state.iconMode === 'svg') {
           wrap.appendChild(createFallbackShieldSvg(rankId, sizePx));
+        } else {
+          try {
+            var img = document.createElement('img');
+            img.className = 'rank-icon-img';
+            img.alt = getRankLabel(rankId, clamped);
+            img.src = getOfficialIconUrl(rankId, clamped);
+            img.addEventListener('error', function () {
+              if (img.parentNode) {
+                img.parentNode.replaceChild(createFallbackShieldSvg(rankId, sizePx), img);
+              }
+            });
+            wrap.appendChild(img);
+          } catch (e) {
+            wrap.appendChild(createFallbackShieldSvg(rankId, sizePx));
+          }
         }
 
         var maxD = getMaxDivision(rankId);
@@ -1193,7 +1258,7 @@
         return svg;
       }
 
-      /* ============ OVERLAY PILL BUILDER ============ */
+      /* ============ OVERLAY PILL & AUTO-FIT SCALE ============ */
 
       function getCurrentSocialDisplay() {
         if (!state.showSocial || state.socialPlatform === 'none') {
@@ -1210,11 +1275,20 @@
       function buildOverlayPillNode() {
         var clampedDiv = clampDivision(state.rank, state.division);
         var outer = el('div', 'overlay-outer');
+        outer.style.transformOrigin = 'center center';
         outer.style.transform = 'scale(' + (Number(state.scale || 100) / 100) + ')';
 
         var rankColor = getRankColor(state.rank);
         var glowHex = getActiveGlowHex();
         var glowPct = Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) / 100;
+
+        if (state.glowEnabled && glowPct > 0 && state.glowBlink) {
+          var dur = '1.8s';
+          if (state.glowBlinkSpeed === 'slow') { dur = '3s'; }
+          else if (state.glowBlinkSpeed === 'fast') { dur = '0.9s'; }
+          outer.className += ' is-blinking';
+          outer.style.setProperty('--blink-dur', dur);
+        }
 
         var aura = el('div', 'overlay-aura');
         if (state.glowEnabled && glowPct > 0) {
@@ -1223,7 +1297,9 @@
         }
         outer.appendChild(aura);
 
-        var pill = el('div', 'overlay-pill');
+        var pillClass = 'overlay-pill';
+        if (ui.flashClass) { pillClass += ' ' + ui.flashClass; }
+        var pill = el('div', pillClass);
         if (state.glowEnabled && glowPct > 0) {
           pill.style.borderColor = hexToRgba(glowHex, 0.5 + 0.5 * glowPct);
           pill.style.boxShadow =
@@ -1304,6 +1380,152 @@
         return outer;
       }
 
+      function applyAutoFitScale(pillWrapEl, containerWidth, containerHeight, maxScaleCap) {
+        try {
+          if (!pillWrapEl) { return; }
+          var fallbackScale = Number(state.scale || 100) / 100;
+          if (isNaN(fallbackScale) || fallbackScale <= 0) { fallbackScale = 1; }
+          if (!containerWidth || !containerHeight || containerWidth <= 0 || containerHeight <= 0) {
+            pillWrapEl.style.transformOrigin = 'center center';
+            pillWrapEl.style.transform = 'scale(' + fallbackScale.toFixed(4) + ')';
+            return;
+          }
+
+          pillWrapEl.style.transformOrigin = 'center center';
+          pillWrapEl.style.transform = 'scale(1)';
+
+          var natW = pillWrapEl.offsetWidth || 300;
+          var natH = pillWrapEl.offsetHeight || 88;
+          if (natW < 10) { natW = 300; }
+          if (natH < 10) { natH = 88; }
+
+          var glowPct = (state.glowEnabled ? Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) : 0) / 100;
+          var padX = Math.round(28 + (glowPct * 16));
+          var padY = Math.round(28 + (glowPct * 16));
+
+          var availW = Math.max(40, containerWidth - padX);
+          var availH = Math.max(40, containerHeight - padY);
+          var scaleFactor = Math.min(availW / natW, availH / natH);
+          var cap = (typeof maxScaleCap === 'number' && !isNaN(maxScaleCap) && maxScaleCap > 0) ? maxScaleCap : 4.0;
+
+          if (isNaN(scaleFactor) || scaleFactor <= 0) {
+            scaleFactor = fallbackScale;
+          } else {
+            scaleFactor = Math.max(0.3, Math.min(cap, scaleFactor));
+          }
+
+          pillWrapEl.style.transform = 'scale(' + scaleFactor.toFixed(4) + ')';
+        } catch (e) {}
+      }
+
+      function syncOverlayScaleNow() {
+        try {
+          if (ui.cleanMode) {
+            var clean = document.getElementById('cleanOverlayStage');
+            if (clean) {
+              var cPill = clean.querySelector('.overlay-outer');
+              if (cPill) {
+                if (state.autoScale) {
+                  var cw = clean.clientWidth || window.innerWidth || 0;
+                  var ch = clean.clientHeight || window.innerHeight || 0;
+                  applyAutoFitScale(cPill, cw, ch, 4.0);
+                } else {
+                  cPill.style.transformOrigin = 'center center';
+                  cPill.style.transform = 'scale(' + (Number(state.scale || 100) / 100) + ')';
+                }
+              }
+            }
+            return;
+          }
+
+          if (els.previewStage) {
+            var pPill = els.previewStage.querySelector('.overlay-outer');
+            if (pPill) {
+              if (state.autoScale) {
+                var pw = els.previewStage.clientWidth || 0;
+                var ph = els.previewStage.clientHeight || 0;
+                var pCap = Math.max(0.5, Number(state.scale || 100) / 100);
+                applyAutoFitScale(pPill, pw, ph, pCap);
+              } else {
+                pPill.style.transformOrigin = 'center center';
+                pPill.style.transform = 'scale(' + (Number(state.scale || 100) / 100) + ')';
+              }
+            }
+          }
+
+          var fs = document.getElementById('fullscreenOverlay');
+          if (fs && ui.fullscreen) {
+            var fPill = fs.querySelector('.overlay-outer');
+            if (fPill) {
+              if (state.autoScale) {
+                var fw = fs.clientWidth || window.innerWidth || 0;
+                var fh = fs.clientHeight || window.innerHeight || 0;
+                applyAutoFitScale(fPill, fw, fh, 4.0);
+              } else {
+                fPill.style.transformOrigin = 'center center';
+                fPill.style.transform = 'scale(' + (Number(state.scale || 100) / 100) + ')';
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function scheduleOverlayScale() {
+        try {
+          if (resizeRaf && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(resizeRaf);
+          }
+          if (typeof requestAnimationFrame === 'function') {
+            resizeRaf = requestAnimationFrame(function () {
+              resizeRaf = null;
+              syncOverlayScaleNow();
+            });
+          } else {
+            syncOverlayScaleNow();
+          }
+        } catch (e) {
+          syncOverlayScaleNow();
+        }
+      }
+
+      function setupResizeObservers() {
+        try {
+          window.addEventListener('resize', scheduleOverlayScale);
+        } catch (e) {}
+        try {
+          if (typeof ResizeObserver !== 'undefined') {
+            if (resizeObserver) { resizeObserver.disconnect(); }
+            resizeObserver = new ResizeObserver(function () {
+              scheduleOverlayScale();
+            });
+            var clean = document.getElementById('cleanOverlayStage');
+            if (clean) { resizeObserver.observe(clean); }
+            if (els.previewStage) { resizeObserver.observe(els.previewStage); }
+            var fs = document.getElementById('fullscreenOverlay');
+            if (fs) { resizeObserver.observe(fs); }
+          }
+        } catch (e) {}
+        try {
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () {
+              scheduleOverlayScale();
+            }, function () {});
+          }
+        } catch (e) {}
+      }
+
+      function triggerFlash(cls) {
+        try {
+          ui.flashClass = cls;
+          renderOverlayPill();
+          if (flashTimer) { clearTimeout(flashTimer); }
+          flashTimer = setTimeout(function () {
+            ui.flashClass = '';
+            renderOverlayPill();
+          }, 900);
+        } catch (e) {}
+      }
+
       /* ============ MATCH & RR ENGINE ============ */
 
       function applyMatch(result, noteText) {
@@ -1322,6 +1544,8 @@
         state.todayRR = (parseInt(state.todayRR, 10) || 0) + delta;
 
         var oldLabel = getRankLabel(state.rank, state.division);
+        var oldRank = state.rank;
+        var oldDiv = state.division;
         var newRR = Number(state.rr || 0) + delta;
 
         if (state.rank === 'UNRANKED') {
@@ -1380,6 +1604,11 @@
         }
 
         state.division = clampDivision(state.rank, state.division);
+        var promoted = (RANK_ORDER.indexOf(state.rank) > RANK_ORDER.indexOf(oldRank)) ||
+          (state.rank === oldRank && state.division > oldDiv);
+        var demoted = (RANK_ORDER.indexOf(state.rank) < RANK_ORDER.indexOf(oldRank)) ||
+          (state.rank === oldRank && state.division < oldDiv);
+
         state.history.unshift({
           id: String(Date.now()) + '_' + Math.floor(Math.random() * 999),
           result: result,
@@ -1397,6 +1626,8 @@
 
         saveState();
         renderAll();
+        if (promoted) { triggerFlash('flash-promo'); }
+        else if (demoted) { triggerFlash('flash-demo'); }
         showToast(result + ' (' + (delta >= 0 ? '+' : '') + String(delta) + ' RR)');
       }
 
@@ -1441,10 +1672,13 @@
           'rot=' + encodeURIComponent((state.rotatePlatforms || []).join(',')),
           'rotsec=' + encodeURIComponent(String(state.rotSec || 6)),
           'spos=' + encodeURIComponent(String(state.socialPos)),
+          'autoscale=' + (state.autoScale ? '1' : '0'),
           'scale=' + encodeURIComponent(String(state.scale)),
           'glow=' + (state.glowEnabled ? '1' : '0'),
           'glowint=' + encodeURIComponent(String(state.glowIntensity)),
           'glowcol=' + encodeURIComponent(String(state.glowColor)),
+          'gblink=' + (state.glowBlink ? '1' : '0'),
+          'gbspeed=' + encodeURIComponent(String(state.glowBlinkSpeed || 'normal')),
           'h_ig=' + encodeURIComponent(String(state.socialHandles.instagram || '')),
           'h_yt=' + encodeURIComponent(String(state.socialHandles.youtube || '')),
           'h_kick=' + encodeURIComponent(String(state.socialHandles.kick || '')),
@@ -1457,9 +1691,7 @@
       function applyUrlParams() {
         try {
           var sp = new URLSearchParams(window.location.search);
-          if (sp.get('view') === 'overlay' && sp.get('clean') === '1') {
-            ui.cleanMode = true;
-          }
+          if (sp.get('view') === 'overlay' && sp.get('clean') === '1') { ui.cleanMode = true; }
           if (sp.get('showdiv') === '0') { state.showDivNumber = false; }
           if (sp.get('showdiv') === '1') { state.showDivNumber = true; }
           if (sp.get('divbadge') === '0') { state.showDivBadge = false; }
@@ -1470,6 +1702,8 @@
             var trrN = parseInt(sp.get('trr'), 10);
             if (!isNaN(trrN)) { state.todayRR = trrN; }
           }
+          if (sp.get('autoscale') === '0') { state.autoScale = false; }
+          if (sp.get('autoscale') === '1') { state.autoScale = true; }
           if (sp.get('scale')) {
             state.scale = Math.max(60, Math.min(140, parseInt(sp.get('scale'), 10) || 100));
           }
@@ -1479,6 +1713,11 @@
             state.glowIntensity = Math.max(0, Math.min(100, parseInt(sp.get('glowint'), 10) || 70));
           }
           if (sp.get('glowcol')) { state.glowColor = sp.get('glowcol'); }
+          if (sp.get('gblink') === '1') { state.glowBlink = true; }
+          if (sp.get('gblink') === '0') { state.glowBlink = false; }
+          if (sp.get('gbspeed') === 'slow' || sp.get('gbspeed') === 'normal' || sp.get('gbspeed') === 'fast') {
+            state.glowBlinkSpeed = sp.get('gbspeed');
+          }
           if (sp.get('showsocial') === '0') { state.showSocial = false; }
           if (sp.get('showsocial') === '1') { state.showSocial = true; }
           if (sp.get('social')) { state.socialPlatform = sp.get('social'); }
@@ -1488,8 +1727,9 @@
           if (sp.get('rot')) {
             var parts = sp.get('rot').split(',');
             var valid = [];
-            for (var i = 0; i < parts.length; i++) {
-              var p = parts[i];
+            var i, p;
+            for (i = 0; i < parts.length; i++) {
+              p = parts[i];
               if (p === 'instagram' || p === 'youtube' || p === 'kick' || p === 'x' || p === 'discord') {
                 valid.push(p);
               }
@@ -1583,6 +1823,8 @@
                 if (row.losses !== undefined && row.losses !== null) {
                   state.losses = Math.max(0, parseInt(row.losses, 10) || 0);
                 }
+                if (row.social_platform) { state.socialPlatform = String(row.social_platform); }
+                if (row.social_handle) { state.socialHandles[state.socialPlatform] = String(row.social_handle); }
                 saveState();
                 renderAll();
                 ui.syncStatus = 'Pulled @ ' + new Date().toLocaleTimeString();
@@ -1613,13 +1855,16 @@
           var tbl = state.supabase.table || 'rank_settings';
           var rowId = state.supabase.rowId || '1';
           var payload = {
-            player_name: state.playerName,
             rank: state.rank,
-            tier: clampDivision(state.rank, state.division),
+            tier: clampDivision(state.rank, state.division) || 1,
             rr: state.rr,
             wins: state.wins,
             losses: state.losses
           };
+          if (state.supabase.socialSync) {
+            payload.social_platform = state.showSocial ? state.socialPlatform : 'none';
+            payload.social_handle = state.socialHandles[state.socialPlatform] || '';
+          }
           fetch(base + '/rest/v1/' + encodeURIComponent(tbl) + '?id=eq.' + encodeURIComponent(rowId), {
             method: 'PATCH',
             headers: supabaseHeaders(),
@@ -1627,15 +1872,13 @@
           })
             .then(function (r) {
               if (!r.ok) { throw new Error('HTTP ' + r.status); }
-              return r.json();
-            })
-            .then(function () {
               ui.syncStatus = 'Pushed @ ' + new Date().toLocaleTimeString();
-              showToast('Synced to Supabase!');
+              showToast(ui.syncStatus);
               renderSupabasePanel();
             })
             .catch(function (err) {
               ui.syncStatus = 'Push error: ' + err.message;
+              showToast(ui.syncStatus);
               renderSupabasePanel();
             });
         } catch (e) {
@@ -1646,8 +1889,8 @@
 
       function supabaseSignIn(email, password) {
         try {
-          if (!state.supabase.url || !state.supabase.anonKey || !email || !password) {
-            ui.syncStatus = 'Fill URL, Anon Key, Email & Password';
+          if (!state.supabase.url || !state.supabase.anonKey) {
+            ui.syncStatus = 'Save URL and Anon Key first';
             renderSupabasePanel();
             return;
           }
@@ -1665,19 +1908,25 @@
               return r.json();
             })
             .then(function (data) {
-              state.supabase.accessToken = data.access_token || '';
-              state.supabase.userEmail = email;
-              state.supabase.email = email;
-              ui.syncStatus = 'Signed in: ' + email;
-              saveState();
-              renderSupabasePanel();
+              if (data && data.access_token) {
+                state.supabase.accessToken = data.access_token;
+                state.supabase.email = email;
+                state.supabase.userEmail = (data.user && data.user.email) ? data.user.email : email;
+                saveState();
+                ui.syncStatus = 'Signed in';
+                showToast('Signed in');
+                renderSupabasePanel();
+              } else {
+                ui.syncStatus = 'No access token';
+                renderSupabasePanel();
+              }
             })
             .catch(function (err) {
-              ui.syncStatus = 'Auth failed: ' + err.message;
+              ui.syncStatus = 'Auth error: ' + err.message;
               renderSupabasePanel();
             });
         } catch (e) {
-          ui.syncStatus = 'Auth error';
+          ui.syncStatus = 'Auth exception';
           renderSupabasePanel();
         }
       }
@@ -1685,757 +1934,939 @@
       /* ============ RENDER FUNCTIONS ============ */
 
       function renderHeroCard() {
-        if (!els.heroCard) { return; }
-        clearNode(els.heroCard);
+        try {
+          if (!els.heroCard) { return; }
+          clearNode(els.heroCard);
+          var clampedDiv = clampDivision(state.rank, state.division);
+          var color = getRankColor(state.rank);
 
-        var clampedDiv = clampDivision(state.rank, state.division);
-        var color = getRankColor(state.rank);
-        els.heroCard.style.borderColor = hexToRgba(color, 0.42);
+          els.heroCard.appendChild(createRankIconNode(state.rank, clampedDiv, 70, false));
 
-        els.heroCard.appendChild(createRankIconNode(state.rank, clampedDiv, 66, false));
+          var info = el('div', 'hero-info');
+          var top = el('div', 'hero-top');
+          var pWrap = el('div', 'hero-player');
+          pWrap.appendChild(createCrownSvg());
+          pWrap.appendChild(el('span', '', (state.playerName || 'JAATOG').toUpperCase()));
+          top.appendChild(pWrap);
+          top.appendChild(el('span', 'badge-pill', state.iconMode === 'svg' ? 'SVG SHIELD' : 'OFFICIAL PNG'));
+          info.appendChild(top);
 
-        var info = el('div', 'hero-info');
-        var top = el('div', 'hero-top');
-        var player = el('span', 'hero-player');
-        player.appendChild(createCrownSvg());
-        player.appendChild(el('span', '', state.playerName || 'JAATOG'));
-        top.appendChild(player);
-        top.appendChild(el('span', 'badge-pill', 'OFFICIAL PNG'));
-        info.appendChild(top);
+          var rTitle = el('div', 'hero-rank', getRankLabel(state.rank, clampedDiv));
+          rTitle.style.color = color;
+          info.appendChild(rTitle);
 
-        var rTitle = el('div', 'hero-rank', getRankLabel(state.rank, clampedDiv));
-        rTitle.style.color = color;
-        info.appendChild(rTitle);
+          var sub = el('div', 'hero-sub');
+          sub.appendChild(el('span', '', String(state.rr) + ' RR'));
+          var wlStack = el('div', 'wl-stack');
+          var wlSpan = el('div', '');
+          wlSpan.appendChild(el('span', 'text-win', String(state.wins) + 'W'));
+          wlSpan.appendChild(el('span', 'muted', ' · '));
+          wlSpan.appendChild(el('span', 'text-loss', String(state.losses) + 'L'));
+          wlStack.appendChild(wlSpan);
+          if (state.showTodayRR) {
+            wlStack.appendChild(el('div', getTodayRRClass(state.todayRR), formatTodayRR(state.todayRR)));
+          }
+          sub.appendChild(wlStack);
+          info.appendChild(sub);
 
-        var sub = el('div', 'hero-sub');
-        sub.appendChild(el('span', '', String(state.rr) + ' RR'));
+          var track = el('div', 'progress-track');
+          var fill = el('div', 'progress-fill');
+          var pct = isUncappedRR(state.rank)
+            ? Math.min(100, Math.max(0, (state.rr % 100) || (state.rr > 0 ? 100 : 0)))
+            : Math.min(100, Math.max(0, state.rr));
+          fill.style.width = pct + '%';
+          fill.style.backgroundColor = color;
+          track.appendChild(fill);
+          info.appendChild(track);
 
-        var wlStack = el('div', 'wl-stack');
-        var wlLine = el('div', '');
-        wlLine.appendChild(el('span', 'text-win', String(state.wins) + 'W'));
-        wlLine.appendChild(el('span', 'muted', ' · '));
-        wlLine.appendChild(el('span', 'text-loss', String(state.losses) + 'L'));
-        wlStack.appendChild(wlLine);
-        if (state.showTodayRR) {
-          wlStack.appendChild(el('div', getTodayRRClass(state.todayRR), formatTodayRR(state.todayRR)));
-        }
-        sub.appendChild(wlStack);
-        info.appendChild(sub);
-
-        var track = el('div', 'progress-track');
-        var fill = el('div', 'progress-fill');
-        var pct = isUncappedRR(state.rank)
-          ? Math.min(100, Math.max(0, (state.rr % 100) || (state.rr > 0 ? 100 : 0)))
-          : Math.min(100, Math.max(0, state.rr));
-        fill.style.width = pct + '%';
-        fill.style.backgroundColor = color;
-        track.appendChild(fill);
-        info.appendChild(track);
-
-        els.heroCard.appendChild(info);
+          els.heroCard.appendChild(info);
+        } catch (e) {}
       }
 
       function renderOverlayPill() {
-        if (els.previewStage) {
-          els.previewStage.className = 'preview-stage bg-' + state.previewBg;
-          clearNode(els.previewStage);
-          els.previewStage.appendChild(buildOverlayPillNode());
-        }
-        if (els.scaleVal) { els.scaleVal.textContent = String(state.scale) + '%'; }
-        if (els.scaleSlider) { els.scaleSlider.value = String(state.scale); }
-
-        if (els.previewBgRow) {
-          clearNode(els.previewBgRow);
-          var bgs = ['dark', 'grid', 'chroma', 'transp'];
-          for (var i = 0; i < bgs.length; i++) {
-            (function (bgId) {
-              var btn = el('button', state.previewBg === bgId ? 'chip-btn active flex-1' : 'chip-btn flex-1', bgId.toUpperCase());
-              btn.type = 'button';
-              btn.addEventListener('click', function () {
-                state.previewBg = bgId;
-                saveState();
-                renderOverlayPill();
-              });
-              els.previewBgRow.appendChild(btn);
-            })(bgs[i]);
+        try {
+          if (els.previewStage) {
+            els.previewStage.className = 'preview-stage bg-' + state.previewBg;
+            clearNode(els.previewStage);
+            els.previewStage.appendChild(buildOverlayPillNode());
           }
-        }
-
-        var fs = document.getElementById('fullscreenOverlay');
-        if (fs) {
-          if (ui.fullscreen && !ui.cleanMode) {
-            fs.className = 'fullscreen-overlay bg-' + state.previewBg;
-            clearNode(fs);
-            var bar = el('div', 'fullscreen-bar');
-            var exitBtn = el('button', 'btn-primary', '← Exit Overlay');
-            exitBtn.type = 'button';
-            exitBtn.addEventListener('click', function () {
-              ui.fullscreen = false;
-              document.body.classList.remove('fs-open');
-              renderOverlayPill();
-            });
-            bar.appendChild(exitBtn);
-
-            var fsBgs = ['dark', 'grid', 'chroma', 'transp'];
-            for (var j = 0; j < fsBgs.length; j++) {
+          if (els.scaleVal) {
+            els.scaleVal.textContent = state.autoScale ? ('Auto (Cap ' + String(state.scale) + '%)') : (String(state.scale) + '%');
+          }
+          if (els.scaleSlider) { els.scaleSlider.value = String(state.scale); }
+          if (els.autoScaleBtn) {
+            els.autoScaleBtn.textContent = state.autoScale ? 'Auto-Fit Scale (StreamChamp): ON' : 'Auto-Fit Scale (StreamChamp): OFF';
+            els.autoScaleBtn.className = state.autoScale ? 'btn-win w-full mt-2' : 'chip-btn w-full mt-2';
+          }
+          if (els.previewBgRow) {
+            clearNode(els.previewBgRow);
+            var bgs = ['dark', 'grid', 'chroma', 'transp'];
+            var i;
+            for (i = 0; i < bgs.length; i++) {
               (function (bgId) {
-                var b = el('button', state.previewBg === bgId ? 'chip-btn active' : 'chip-btn', bgId.toUpperCase());
-                b.type = 'button';
-                b.addEventListener('click', function () {
+                var btn = el('button', state.previewBg === bgId ? 'chip-btn active flex-1' : 'chip-btn flex-1', bgId.toUpperCase());
+                btn.type = 'button';
+                btn.addEventListener('click', function () {
                   state.previewBg = bgId;
                   saveState();
                   renderOverlayPill();
                 });
-                bar.appendChild(b);
-              })(fsBgs[j]);
+                els.previewBgRow.appendChild(btn);
+              })(bgs[i]);
             }
-
-            var glBtn = el('button', state.glowEnabled ? 'chip-btn active' : 'chip-btn', state.glowEnabled ? 'Glow: ON' : 'Glow: OFF');
-            glBtn.type = 'button';
-            glBtn.addEventListener('click', function () {
-              state.glowEnabled = !state.glowEnabled;
-              saveState();
-              renderGlowControls();
-              renderOverlayPill();
-              renderUrlBuilder();
-            });
-            bar.appendChild(glBtn);
-
-            fs.appendChild(bar);
-            fs.appendChild(buildOverlayPillNode());
-          } else {
-            fs.classList.add('hidden');
-            clearNode(fs);
           }
-        }
 
-        var clean = document.getElementById('cleanOverlayStage');
-        if (clean && ui.cleanMode) {
-          clean.classList.remove('hidden');
-          clearNode(clean);
-          clean.appendChild(buildOverlayPillNode());
-        }
+          var fs = document.getElementById('fullscreenOverlay');
+          if (fs) {
+            if (ui.fullscreen && !ui.cleanMode) {
+              fs.className = 'fullscreen-overlay bg-' + state.previewBg;
+              clearNode(fs);
+              var bar = el('div', 'fullscreen-bar');
+              var exitBtn = el('button', 'btn-primary', '← Exit Overlay');
+              exitBtn.type = 'button';
+              exitBtn.addEventListener('click', function () {
+                ui.fullscreen = false;
+                document.body.classList.remove('fs-open');
+                renderOverlayPill();
+              });
+              bar.appendChild(exitBtn);
+
+              var fsBgs = ['dark', 'grid', 'chroma', 'transp'];
+              var j;
+              for (j = 0; j < fsBgs.length; j++) {
+                (function (bgId) {
+                  var b = el('button', state.previewBg === bgId ? 'chip-btn active' : 'chip-btn', bgId.toUpperCase());
+                  b.type = 'button';
+                  b.addEventListener('click', function () {
+                    state.previewBg = bgId;
+                    saveState();
+                    renderOverlayPill();
+                  });
+                  bar.appendChild(b);
+                })(fsBgs[j]);
+              }
+
+              var glBtn = el('button', state.glowEnabled ? 'chip-btn active' : 'chip-btn', state.glowEnabled ? 'Glow: ON' : 'Glow: OFF');
+              glBtn.type = 'button';
+              glBtn.addEventListener('click', function () {
+                state.glowEnabled = !state.glowEnabled;
+                saveState();
+                renderGlowControls();
+                renderOverlayPill();
+                renderUrlBuilder();
+              });
+              bar.appendChild(glBtn);
+
+              fs.appendChild(bar);
+              fs.appendChild(buildOverlayPillNode());
+            } else {
+              fs.classList.add('hidden');
+              clearNode(fs);
+            }
+          }
+
+          var clean = document.getElementById('cleanOverlayStage');
+          if (clean && ui.cleanMode) {
+            clean.classList.remove('hidden');
+            clearNode(clean);
+            clean.appendChild(buildOverlayPillNode());
+          }
+
+          scheduleOverlayScale();
+        } catch (e) {}
       }
 
       function renderDisplayToggles() {
-        if (!els.displayToggles) { return; }
-        clearNode(els.displayToggles);
+        try {
+          if (!els.displayToggles) { return; }
+          clearNode(els.displayToggles);
 
-        var items = [
-          {
-            title: 'Show Division Number (1/2/3/4)',
-            sub: 'Hides/shows 1, 2, 3, 4 next to the rank name everywhere.',
-            val: state.showDivNumber,
-            onToggle: function () { state.showDivNumber = !state.showDivNumber; }
-          },
-          {
-            title: 'Division Corner Badge (I–IV)',
-            sub: 'Hides/shows the small I/II/III/IV badge on the rank icon.',
-            val: state.showDivBadge,
-            onToggle: function () { state.showDivBadge = !state.showDivBadge; }
-          },
-          {
-            title: 'Show Today RR (+/-)',
-            sub: 'Hides/shows Today\'s Net RR right beneath W · L.',
-            val: state.showTodayRR,
-            onToggle: function () { state.showTodayRR = !state.showTodayRR; }
-          }
-        ];
-
-        for (var i = 0; i < items.length; i++) {
-          (function (it) {
-            var box = el('div', 'toggle-box');
-            if (i > 0) { box.className += ' mt-2'; }
-            var meta = el('div', 'toggle-meta');
-            meta.appendChild(el('div', 'toggle-title', it.title));
-            meta.appendChild(el('div', 'toggle-sub', it.sub));
-            var btn = el('button', it.val ? 'toggle-pill btn-win' : 'toggle-pill chip-btn', it.val ? 'ON' : 'OFF');
-            btn.type = 'button';
-            btn.addEventListener('click', function () {
-              it.onToggle();
-              saveState();
-              renderAll();
-            });
-            box.appendChild(meta);
-            box.appendChild(btn);
-            els.displayToggles.appendChild(box);
-          })(items[i]);
-        }
-      }
-
-      function renderRankPicker() {
-        if (!els.rankGrid || !els.divGrid) { return; }
-        state.division = clampDivision(state.rank, state.division);
-        clearNode(els.rankGrid);
-
-        for (var i = 0; i < RANK_ORDER.length; i++) {
-          (function (rankId) {
-            var active = state.rank === rankId;
-            var color = getRankColor(rankId);
-            var btn = el('button', active ? 'rank-pick-btn active' : 'rank-pick-btn');
-            btn.type = 'button';
-            if (active) {
-              btn.style.borderColor = color;
-              btn.style.boxShadow = '0 0 10px ' + hexToRgba(color, 0.35);
+          var items = [
+            {
+              title: 'Show Division Number (1/2/3/4)',
+              sub: 'Hides/shows 1, 2, 3, 4 next to the rank name everywhere.',
+              val: state.showDivNumber,
+              onToggle: function () { state.showDivNumber = !state.showDivNumber; }
+            },
+            {
+              title: 'Division Corner Badge (I–IV)',
+              sub: 'Hides/shows the small I/II/III/IV badge on the rank icon.',
+              val: state.showDivBadge,
+              onToggle: function () { state.showDivBadge = !state.showDivBadge; }
+            },
+            {
+              title: 'Show Today RR (+/-)',
+              sub: 'Hides/shows Today\'s Net RR right beneath W · L.',
+              val: state.showTodayRR,
+              onToggle: function () { state.showTodayRR = !state.showTodayRR; }
             }
-            var previewDiv = getMaxDivision(rankId) === 0 ? 0 : (active ? state.division : 1);
-            btn.appendChild(createRankIconNode(rankId, previewDiv, 26, true));
-            btn.appendChild(el('span', 'mini-lbl', rankId.slice(0, 5)));
-            btn.addEventListener('click', function () {
-              state.rank = rankId;
-              state.division = clampDivision(rankId, state.division || 1);
-              if (!isUncappedRR(rankId) && state.rr > 100) { state.rr = 100; }
-              saveState();
-              renderAll();
-            });
-            els.rankGrid.appendChild(btn);
-          })(RANK_ORDER[i]);
-        }
+          ];
 
-        clearNode(els.divGrid);
-        var maxDiv = getMaxDivision(state.rank);
-        if (maxDiv === 0) {
-          els.divGrid.className = '';
-          els.divGrid.appendChild(el('div', 'helper-text', state.rank + ' has no divisions.'));
-        } else {
-          els.divGrid.className = 'grid-4';
-          var c = getRankColor(state.rank);
-          for (var d = 1; d <= 4; d++) {
-            (function (divNum) {
-              var active = Number(state.division) === divNum;
-              var dBtn = el('button', active ? 'div-pick-btn active' : 'div-pick-btn');
-              dBtn.type = 'button';
-              if (active) {
-                dBtn.style.borderColor = c;
-                dBtn.style.boxShadow = '0 0 10px ' + hexToRgba(c, 0.35);
-              }
-              dBtn.appendChild(createRankIconNode(state.rank, divNum, 24, true));
-              dBtn.appendChild(el('span', 'mini-lbl', 'DIV ' + String(divNum)));
-              dBtn.addEventListener('click', function () {
-                state.division = divNum;
+          var i;
+          for (i = 0; i < items.length; i++) {
+            (function (it, idx) {
+              var box = el('div', 'toggle-box');
+              if (idx > 0) { box.className += ' mt-2'; }
+              var meta = el('div', 'toggle-meta');
+              meta.appendChild(el('div', 'toggle-title', it.title));
+              meta.appendChild(el('div', 'toggle-sub', it.sub));
+              var btn = el('button', it.val ? 'toggle-pill btn-win' : 'toggle-pill chip-btn', it.val ? 'ON' : 'OFF');
+              btn.type = 'button';
+              btn.addEventListener('click', function () {
+                it.onToggle();
                 saveState();
                 renderAll();
               });
-              els.divGrid.appendChild(dBtn);
-            })(d);
+              box.appendChild(meta);
+              box.appendChild(btn);
+              els.displayToggles.appendChild(box);
+            })(items[i], i);
           }
-        }
-
-        if (els.rrSlider) {
-          els.rrSlider.max = isUncappedRR(state.rank) ? '500' : '100';
-          els.rrSlider.value = String(state.rr);
-        }
-        if (els.rrInput && document.activeElement !== els.rrInput) {
-          els.rrInput.value = String(state.rr);
-        }
-        if (els.winDeltaInput && document.activeElement !== els.winDeltaInput) {
-          els.winDeltaInput.value = String(state.winDelta);
-        }
-        if (els.lossDeltaInput && document.activeElement !== els.lossDeltaInput) {
-          els.lossDeltaInput.value = String(state.lossDelta);
-        }
+        } catch (e) {}
       }
 
-      function renderGlowControls() {
-        if (!els.glowBody) { return; }
-        clearNode(els.glowBody);
+      function renderRankPicker() {
+        try {
+          if (!els.rankGrid || !els.divGrid) { return; }
+          state.division = clampDivision(state.rank, state.division);
+          clearNode(els.rankGrid);
 
-        var tBtn = el('button', state.glowEnabled ? 'btn-primary w-full' : 'chip-btn w-full', state.glowEnabled ? 'Glow Effect: ON' : 'Glow Effect: OFF');
-        tBtn.type = 'button';
-        tBtn.addEventListener('click', function () {
-          state.glowEnabled = !state.glowEnabled;
-          saveState();
-          renderGlowControls();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        els.glowBody.appendChild(tBtn);
-
-        var r = el('div', 'row mt-2');
-        r.appendChild(el('span', 'field-label', 'Intensity'));
-        var vLbl = el('span', 'font-display', String(state.glowIntensity) + '%');
-        vLbl.style.marginLeft = 'auto';
-        vLbl.style.fontSize = '12px';
-        r.appendChild(vLbl);
-        els.glowBody.appendChild(r);
-
-        var sl = document.createElement('input');
-        sl.type = 'range';
-        sl.min = '0';
-        sl.max = '100';
-        sl.value = String(state.glowIntensity);
-        sl.addEventListener('input', function () {
-          state.glowIntensity = parseInt(sl.value, 10) || 0;
-          vLbl.textContent = String(state.glowIntensity) + '%';
-          saveState();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        els.glowBody.appendChild(sl);
-
-        var cGrid = el('div', 'grid-5 mt-2');
-        for (var i = 0; i < GLOW_COLORS.length; i++) {
-          (function (gc) {
-            var active = state.glowColor === gc.id;
-            var b = el('button', active ? 'chip-btn active' : 'chip-btn', gc.label);
-            b.type = 'button';
-            b.style.fontSize = '10px';
-            if (active) {
-              var hex = gc.hex || getRankColor(state.rank);
-              b.style.borderColor = hex;
-              b.style.boxShadow = '0 0 10px ' + hexToRgba(hex, 0.45);
-            }
-            b.addEventListener('click', function () {
-              state.glowColor = gc.id;
-              saveState();
-              renderGlowControls();
-              renderOverlayPill();
-              renderUrlBuilder();
-            });
-            cGrid.appendChild(b);
-          })(GLOW_COLORS[i]);
-        }
-        els.glowBody.appendChild(cGrid);
-      }
-
-      function renderSocialControls() {
-        if (!els.socialControls) { return; }
-        clearNode(els.socialControls);
-
-        var isOn = state.showSocial && state.socialPlatform !== 'none';
-        var showToggle = el('button', isOn ? 'btn-win w-full' : 'chip-btn w-full', isOn ? 'Show Social Badge: ON' : 'Show Social Badge: OFF');
-        showToggle.type = 'button';
-        showToggle.addEventListener('click', function () {
-          if (isOn) {
-            state.showSocial = false;
-          } else {
-            state.showSocial = true;
-            if (state.socialPlatform === 'none') {
-              state.socialPlatform = state.rotatePlatforms[0] || 'youtube';
-            }
-          }
-          saveState();
-          setupRotationTimer();
-          renderSocialControls();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        els.socialControls.appendChild(showToggle);
-
-        var platGrid = el('div', 'grid-3 mt-2');
-        for (var i = 0; i < SOCIAL_LIST.length; i++) {
-          (function (p) {
-            var active = isOn && state.socialPlatform === p.id;
-            var btn = el('button', active ? 'chip-btn active' : 'chip-btn');
-            btn.type = 'button';
-            btn.appendChild(createSocialSvg(p.id, 13));
-            btn.appendChild(el('span', '', p.label));
-            btn.addEventListener('click', function () {
-              state.showSocial = true;
-              state.socialPlatform = p.id;
-              saveState();
-              setupRotationTimer();
-              renderSocialControls();
-              renderOverlayPill();
-              renderUrlBuilder();
-            });
-            platGrid.appendChild(btn);
-          })(SOCIAL_LIST[i]);
-        }
-        var hideBtn = el('button', !isOn ? 'chip-btn active' : 'chip-btn');
-        hideBtn.type = 'button';
-        hideBtn.appendChild(createSocialSvg('none', 13));
-        hideBtn.appendChild(el('span', '', 'None'));
-        hideBtn.addEventListener('click', function () {
-          state.showSocial = false;
-          state.socialPlatform = 'none';
-          saveState();
-          setupRotationTimer();
-          renderSocialControls();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        platGrid.appendChild(hideBtn);
-        els.socialControls.appendChild(platGrid);
-
-        var posRow = el('div', 'grid-2 mt-2');
-        var inBtn = el('button', state.socialPos === 'inline' ? 'chip-btn active' : 'chip-btn', 'Inline');
-        inBtn.type = 'button';
-        inBtn.addEventListener('click', function () {
-          state.socialPos = 'inline';
-          saveState();
-          renderSocialControls();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        var botBtn = el('button', state.socialPos === 'bottom' ? 'chip-btn active' : 'chip-btn', 'Bottom Strip');
-        botBtn.type = 'button';
-        botBtn.addEventListener('click', function () {
-          state.socialPos = 'bottom';
-          saveState();
-          renderSocialControls();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        posRow.appendChild(inBtn);
-        posRow.appendChild(botBtn);
-        els.socialControls.appendChild(posRow);
-
-        var rotBtn = el('button', state.autoRotate ? 'chip-btn active-win w-full mt-2' : 'chip-btn w-full mt-2', state.autoRotate ? 'Auto-Rotate Socials: ON' : 'Auto-Rotate Socials: OFF');
-        rotBtn.type = 'button';
-        rotBtn.addEventListener('click', function () {
-          state.autoRotate = !state.autoRotate;
-          if (state.autoRotate && state.rotatePlatforms.indexOf(state.socialPlatform) === -1) {
-            state.socialPlatform = state.rotatePlatforms[0] || 'instagram';
-          }
-          saveState();
-          setupRotationTimer();
-          renderSocialControls();
-          renderOverlayPill();
-          renderUrlBuilder();
-        });
-        els.socialControls.appendChild(rotBtn);
-
-        var spdRow = el('div', 'grid-4 mt-2');
-        for (var s = 0; s < ROT_SPEEDS.length; s++) {
-          (function (sec) {
-            var sb = el('button', state.rotSec === sec ? 'chip-btn active' : 'chip-btn', String(sec) + 's');
-            sb.type = 'button';
-            sb.addEventListener('click', function () {
-              state.rotSec = sec;
-              saveState();
-              setupRotationTimer();
-              renderSocialControls();
-              renderUrlBuilder();
-            });
-            spdRow.appendChild(sb);
-          })(ROT_SPEEDS[s]);
-        }
-        els.socialControls.appendChild(spdRow);
-      }
-
-      function renderHandlesEditor() {
-        if (!els.handlesEditor) { return; }
-        clearNode(els.handlesEditor);
-
-        els.handlesEditor.appendChild(el('span', 'field-label mb-2', 'Per-Platform Handles & Rotation'));
-        var list = el('div', 'handle-list');
-        for (var i = 0; i < SOCIAL_LIST.length; i++) {
-          (function (plat) {
-            var row = el('div', 'handle-row');
-            var pTag = el('div', 'handle-plat');
-            pTag.appendChild(createSocialSvg(plat.id, 14));
-            pTag.appendChild(el('span', '', plat.label));
-            row.appendChild(pTag);
-
-            var inp = document.createElement('input');
-            inp.type = 'text';
-            inp.className = 'handle-input';
-            inp.placeholder = plat.defaultHandle;
-            inp.value = (state.socialHandles[plat.id] !== undefined) ? state.socialHandles[plat.id] : plat.defaultHandle;
-            inp.addEventListener('input', function () {
-              state.socialHandles[plat.id] = inp.value;
-              saveState();
-              renderOverlayPill();
-              renderUrlBuilder();
-            });
-            row.appendChild(inp);
-
-            var selected = state.rotatePlatforms.indexOf(plat.id) !== -1;
-            var rBtn = el('button', selected ? 'rot-btn on' : 'rot-btn', selected ? 'Rot ON' : 'Rot OFF');
-            rBtn.type = 'button';
-            rBtn.addEventListener('click', function () {
-              var idx = state.rotatePlatforms.indexOf(plat.id);
-              if (idx !== -1) {
-                if (state.rotatePlatforms.length <= 1) {
-                  showToast('Keep at least 1 platform in rotation');
-                  return;
-                }
-                state.rotatePlatforms.splice(idx, 1);
-              } else {
-                state.rotatePlatforms.push(plat.id);
+          var i;
+          for (i = 0; i < RANK_ORDER.length; i++) {
+            (function (rankId) {
+              var active = state.rank === rankId;
+              var color = getRankColor(rankId);
+              var btn = el('button', active ? 'rank-pick-btn active' : 'rank-pick-btn');
+              btn.type = 'button';
+              if (active) {
+                btn.style.borderColor = color;
+                btn.style.boxShadow = '0 0 10px ' + hexToRgba(color, 0.35);
               }
-              saveState();
-              setupRotationTimer();
-              renderHandlesEditor();
-              renderUrlBuilder();
-            });
-            row.appendChild(rBtn);
-            list.appendChild(row);
-          })(SOCIAL_LIST[i]);
-        }
-        els.handlesEditor.appendChild(list);
-      }
+              var previewDiv = getMaxDivision(rankId) === 0 ? 0 : (active ? state.division : 1);
+              btn.appendChild(createRankIconNode(rankId, previewDiv, 26, true));
+              btn.appendChild(el('span', 'mini-lbl', rankId.slice(0, 5)));
+              btn.addEventListener('click', function () {
+                state.rank = rankId;
+                state.division = clampDivision(rankId, state.division || 1);
+                if (!isUncappedRR(rankId) && state.rr > 100) { state.rr = 100; }
+                saveState();
+                renderAll();
+              });
+              els.rankGrid.appendChild(btn);
+            })(RANK_ORDER[i]);
+          }
 
-      function renderStatsAndChart() {
-        if (els.kpiGrid) {
-          clearNode(els.kpiGrid);
-          var total = state.history.length;
-          var winsCount = 0;
-          var netRR = 0;
-          for (var i = 0; i < total; i++) {
-            if (state.history[i].result === 'WIN') { winsCount += 1; }
-            netRR += Number(state.history[i].delta || 0);
-          }
-          var wr = total > 0 ? Math.round((winsCount / total) * 100) + '%' : '0%';
-          var kpis = [
-            { v: wr, l: 'WIN RATE', c: 'text-win' },
-            { v: (netRR >= 0 ? '+' : '') + String(netRR), l: 'NET RR', c: netRR >= 0 ? 'text-win' : 'text-loss' },
-            { v: String(total), l: 'MATCHES', c: '' },
-            { v: formatTodayRR(state.todayRR), l: 'TODAY', c: state.todayRR > 0 ? 'text-win' : (state.todayRR < 0 ? 'text-loss' : 'muted') }
-          ];
-          for (var k = 0; k < kpis.length; k++) {
-            var box = el('div', 'kpi-box');
-            box.appendChild(el('div', 'kpi-val ' + kpis[k].c, kpis[k].v));
-            box.appendChild(el('div', 'kpi-lbl', kpis[k].l));
-            els.kpiGrid.appendChild(box);
-          }
-        }
-
-        if (els.chartBox) {
-          clearNode(els.chartBox);
-          var svg = svgEl('svg', { viewBox: '0 0 340 96', width: '100%', height: '96' });
-          for (var g = 0; g < 3; g++) {
-            svg.appendChild(svgEl('line', { x1: 14, y1: 18 + g * 28, x2: 326, y2: 18 + g * 28, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }));
-          }
-          if (state.history.length < 2) {
-            var t = svgEl('text', { x: 170, y: 52, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif' });
-            t.textContent = 'Log at least 2 matches to view RR chart';
-            svg.appendChild(t);
+          clearNode(els.divGrid);
+          var maxDiv = getMaxDivision(state.rank);
+          if (maxDiv === 0) {
+            els.divGrid.className = '';
+            els.divGrid.appendChild(el('div', 'helper-text', state.rank + ' has no divisions.'));
           } else {
-            var pts = state.history.slice(0, 15).reverse();
-            var minR = pts[0].rrAfter;
-            var maxR = pts[0].rrAfter;
-            for (var p = 1; p < pts.length; p++) {
-              if (pts[p].rrAfter < minR) { minR = pts[p].rrAfter; }
-              if (pts[p].rrAfter > maxR) { maxR = pts[p].rrAfter; }
-            }
-            if (maxR === minR) { maxR += 10; minR = Math.max(0, minR - 10); }
-            var poly = [];
-            for (var idx = 0; idx < pts.length; idx++) {
-              var x = 18 + (idx / (pts.length - 1)) * 304;
-              var y = 76 - ((pts[idx].rrAfter - minR) / (maxR - minR)) * 54;
-              poly.push(x.toFixed(1) + ',' + y.toFixed(1));
-            }
-            svg.appendChild(svgEl('polyline', {
-              points: poly.join(' '),
-              fill: 'none',
-              stroke: getRankColor(state.rank),
-              'stroke-width': '2.5',
-              'stroke-linejoin': 'round',
-              'stroke-linecap': 'round'
-            }));
-            for (var c = 0; c < pts.length; c++) {
-              var cx = 18 + (c / (pts.length - 1)) * 304;
-              var cy = 76 - ((pts[c].rrAfter - minR) / (maxR - minR)) * 54;
-              svg.appendChild(svgEl('circle', {
-                cx: cx.toFixed(1),
-                cy: cy.toFixed(1),
-                r: c === pts.length - 1 ? '4' : '2.8',
-                fill: pts[c].result === 'WIN' ? '#34d399' : (pts[c].result === 'LOSS' ? '#fb7185' : '#94a3b8')
-              }));
+            els.divGrid.className = 'grid-4';
+            var c = getRankColor(state.rank);
+            var d;
+            for (d = 1; d <= 4; d++) {
+              (function (divNum) {
+                var active = Number(state.division) === divNum;
+                var dBtn = el('button', active ? 'div-pick-btn active' : 'div-pick-btn');
+                dBtn.type = 'button';
+                if (active) {
+                  dBtn.style.borderColor = c;
+                  dBtn.style.boxShadow = '0 0 10px ' + hexToRgba(c, 0.35);
+                }
+                dBtn.appendChild(createRankIconNode(state.rank, divNum, 24, true));
+                dBtn.appendChild(el('span', 'mini-lbl', 'DIV ' + String(divNum)));
+                dBtn.addEventListener('click', function () {
+                  state.division = divNum;
+                  saveState();
+                  renderAll();
+                });
+                els.divGrid.appendChild(dBtn);
+              })(d);
             }
           }
-          els.chartBox.appendChild(svg);
-        }
+
+          if (els.rrSlider) {
+            els.rrSlider.max = isUncappedRR(state.rank) ? '500' : '100';
+            els.rrSlider.value = String(state.rr);
+          }
+          if (els.rrInput && document.activeElement !== els.rrInput) {
+            els.rrInput.value = String(state.rr);
+          }
+          if (els.winDeltaInput && document.activeElement !== els.winDeltaInput) {
+            els.winDeltaInput.value = String(state.winDelta);
+          }
+          if (els.lossDeltaInput && document.activeElement !== els.lossDeltaInput) {
+            els.lossDeltaInput.value = String(state.lossDelta);
+          }
+          if (els.playerNameInput && document.activeElement !== els.playerNameInput) {
+            els.playerNameInput.value = state.playerName || 'JAATOG';
+          }
+        } catch (e) {}
       }
 
-      function renderHistory() {
-        if (!els.undoSlot || !els.historyList) { return; }
-        clearNode(els.undoSlot);
+      function renderIconOptions() {
+        try {
+          if (!els.iconOptsBody) { return; }
+          clearNode(els.iconOptsBody);
 
-        if (ui.deletedBackup) {
-          var ub = el('div', 'undo-bar');
-          ub.appendChild(el('span', '', 'Deleted ' + ui.deletedBackup.item.result + ' match'));
-          var uBtn = el('button', 'chip-btn active', 'Undo');
-          uBtn.type = 'button';
-          uBtn.addEventListener('click', function () {
-            var restored = ui.deletedBackup.item;
-            state.history.splice(ui.deletedBackup.index, 0, restored);
-            if (!restored.date || restored.date === getTodayDateStr()) {
-              state.todayRR = (parseInt(state.todayRR, 10) || 0) + Number(restored.delta || 0);
-            }
-            ui.deletedBackup = null;
+          var modeRow = el('div', 'grid-2');
+          var pngBtn = el('button', state.iconMode === 'png' ? 'chip-btn active' : 'chip-btn', 'Official PNG');
+          pngBtn.type = 'button';
+          pngBtn.addEventListener('click', function () {
+            state.iconMode = 'png';
             saveState();
             renderAll();
           });
-          ub.appendChild(uBtn);
-          els.undoSlot.appendChild(ub);
-        }
+          var svgBtn = el('button', state.iconMode === 'svg' ? 'chip-btn active' : 'chip-btn', 'Fallback SVG');
+          svgBtn.type = 'button';
+          svgBtn.addEventListener('click', function () {
+            state.iconMode = 'svg';
+            saveState();
+            renderAll();
+          });
+          modeRow.appendChild(pngBtn);
+          modeRow.appendChild(svgBtn);
+          els.iconOptsBody.appendChild(modeRow);
 
-        clearNode(els.historyList);
-        if (state.history.length === 0) {
-          var empty = el('div', 'muted', 'No matches logged yet.');
-          empty.style.textAlign = 'center';
-          empty.style.padding = '12px 0';
-          empty.style.fontSize = '12px';
-          els.historyList.appendChild(empty);
-          return;
-        }
+          var actRow = el('div', 'grid-2 mt-2');
+          var reloadBtn = el('button', 'chip-btn', 'Reload Rank Icons');
+          reloadBtn.type = 'button';
+          reloadBtn.addEventListener('click', function () {
+            ui.iconCacheBust = Date.now();
+            renderAll();
+            showToast('Icons reloaded');
+          });
+          var advBtn = el('button', 'chip-btn', ui.iconOptsOpen ? 'Hide Custom URLs' : 'Custom PNG URLs');
+          advBtn.type = 'button';
+          advBtn.addEventListener('click', function () {
+            ui.iconOptsOpen = !ui.iconOptsOpen;
+            renderIconOptions();
+          });
+          actRow.appendChild(reloadBtn);
+          actRow.appendChild(advBtn);
+          els.iconOptsBody.appendChild(actRow);
 
-        for (var i = 0; i < state.history.length; i++) {
-          (function (idx, item) {
-            var row = el('div', 'history-item');
-            row.appendChild(createRankIconNode(item.rank, item.division, 28, true));
+          if (ui.iconOptsOpen) {
+            els.iconOptsBody.appendChild(el('div', 'divider'));
+            var i;
+            for (i = 0; i < RANK_ORDER.length; i++) {
+              (function (rId) {
+                var w = el('div', 'mb-2');
+                w.appendChild(el('label', 'field-label', rId + ' Custom PNG URL'));
+                var inp = document.createElement('input');
+                inp.type = 'url';
+                inp.placeholder = 'https://... (optional)';
+                inp.value = (state.customIcons && state.customIcons[rId]) ? state.customIcons[rId] : '';
+                inp.addEventListener('change', function () {
+                  if (!state.customIcons) { state.customIcons = {}; }
+                  state.customIcons[rId] = inp.value.trim();
+                  saveState();
+                  renderAll();
+                });
+                w.appendChild(inp);
+                els.iconOptsBody.appendChild(w);
+              })(RANK_ORDER[i]);
+            }
+          }
+        } catch (e) {}
+      }
 
-            var meta = el('div', 'history-meta');
-            meta.appendChild(el('div', 'history-title', item.result + ' · ' + (item.fromLabel || item.rank) + ' → ' + (item.toLabel || getRankLabel(item.rank, item.division))));
-            meta.appendChild(el('div', 'history-sub', String(item.rrAfter) + ' RR · ' + item.ts + (item.note ? ' · ' + item.note : '')));
-            row.appendChild(meta);
+      function renderGlowControls() {
+        try {
+          if (!els.glowBody) { return; }
+          clearNode(els.glowBody);
 
-            var dCls = item.delta > 0 ? 'text-win' : (item.delta < 0 ? 'text-loss' : 'muted');
-            var dEl = el('div', 'font-display ' + dCls, (item.delta > 0 ? '+' : '') + String(item.delta));
-            dEl.style.fontSize = '13px';
-            dEl.style.fontWeight = '700';
-            row.appendChild(dEl);
+          var tBtn = el('button', state.glowEnabled ? 'btn-primary w-full' : 'chip-btn w-full', state.glowEnabled ? 'Glow Effect: ON' : 'Glow Effect: OFF');
+          tBtn.type = 'button';
+          tBtn.addEventListener('click', function () {
+            state.glowEnabled = !state.glowEnabled;
+            saveState();
+            renderGlowControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          els.glowBody.appendChild(tBtn);
 
-            var del = el('button', 'btn-del-mini', '×');
-            del.type = 'button';
-            del.addEventListener('click', function () {
-              ui.deletedBackup = { item: item, index: idx };
-              state.history.splice(idx, 1);
-              if (!item.date || item.date === getTodayDateStr()) {
-                state.todayRR = (parseInt(state.todayRR, 10) || 0) - Number(item.delta || 0);
+          var r = el('div', 'row mt-2');
+          r.appendChild(el('span', 'field-label', 'Intensity'));
+          var vLbl = el('span', 'font-display', String(state.glowIntensity) + '%');
+          vLbl.style.marginLeft = 'auto';
+          vLbl.style.fontSize = '12px';
+          r.appendChild(vLbl);
+          els.glowBody.appendChild(r);
+
+          var sl = document.createElement('input');
+          sl.type = 'range';
+          sl.min = '0';
+          sl.max = '100';
+          sl.value = String(state.glowIntensity);
+          sl.addEventListener('input', function () {
+            state.glowIntensity = parseInt(sl.value, 10) || 0;
+            vLbl.textContent = String(state.glowIntensity) + '%';
+            saveState();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          els.glowBody.appendChild(sl);
+
+          var cGrid = el('div', 'grid-5 mt-2');
+          var i;
+          for (i = 0; i < GLOW_COLORS.length; i++) {
+            (function (gc) {
+              var active = state.glowColor === gc.id;
+              var b = el('button', active ? 'chip-btn active' : 'chip-btn', gc.label);
+              b.type = 'button';
+              b.style.fontSize = '10px';
+              if (active) {
+                var hex = gc.hex || getRankColor(state.rank);
+                b.style.borderColor = hex;
+                b.style.boxShadow = '0 0 10px ' + hexToRgba(hex, 0.45);
               }
+              b.addEventListener('click', function () {
+                state.glowColor = gc.id;
+                saveState();
+                renderGlowControls();
+                renderOverlayPill();
+                renderUrlBuilder();
+              });
+              cGrid.appendChild(b);
+            })(GLOW_COLORS[i]);
+          }
+          els.glowBody.appendChild(cGrid);
+
+          var blinkToggle = el('button', state.glowBlink ? 'btn-win w-full mt-2' : 'chip-btn w-full mt-2', state.glowBlink ? 'Glow Blink / Pulse: ON' : 'Glow Blink / Pulse: OFF');
+          blinkToggle.type = 'button';
+          blinkToggle.addEventListener('click', function () {
+            state.glowBlink = !state.glowBlink;
+            saveState();
+            renderGlowControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          els.glowBody.appendChild(blinkToggle);
+
+          var speedRow = el('div', 'grid-3 mt-2');
+          var speeds = [
+            { id: 'slow', label: 'Slow (3s)' },
+            { id: 'normal', label: 'Normal (1.8s)' },
+            { id: 'fast', label: 'Fast (0.9s)' }
+          ];
+          var bs;
+          for (bs = 0; bs < speeds.length; bs++) {
+            (function (spItem) {
+              var activeSp = state.glowBlinkSpeed === spItem.id;
+              var sb = el('button', activeSp ? 'chip-btn active' : 'chip-btn', spItem.label);
+              sb.type = 'button';
+              sb.style.fontSize = '10px';
+              if (!state.glowBlink) { sb.disabled = true; }
+              sb.addEventListener('click', function () {
+                state.glowBlinkSpeed = spItem.id;
+                saveState();
+                renderGlowControls();
+                renderOverlayPill();
+                renderUrlBuilder();
+              });
+              speedRow.appendChild(sb);
+            })(speeds[bs]);
+          }
+          els.glowBody.appendChild(speedRow);
+        } catch (e) {}
+      }
+
+      function renderSocialControls() {
+        try {
+          if (!els.socialControls) { return; }
+          clearNode(els.socialControls);
+
+          var isOn = state.showSocial && state.socialPlatform !== 'none';
+          var showToggle = el('button', isOn ? 'btn-win w-full' : 'chip-btn w-full', isOn ? 'Show Social Badge: ON' : 'Show Social Badge: OFF');
+          showToggle.type = 'button';
+          showToggle.addEventListener('click', function () {
+            if (isOn) {
+              state.showSocial = false;
+            } else {
+              state.showSocial = true;
+              if (state.socialPlatform === 'none') {
+                state.socialPlatform = state.rotatePlatforms[0] || 'youtube';
+              }
+            }
+            saveState();
+            setupRotationTimer();
+            renderSocialControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          els.socialControls.appendChild(showToggle);
+
+          var platGrid = el('div', 'grid-3 mt-2');
+          var i;
+          for (i = 0; i < SOCIAL_LIST.length; i++) {
+            (function (p) {
+              var active = isOn && state.socialPlatform === p.id;
+              var btn = el('button', active ? 'chip-btn active' : 'chip-btn');
+              btn.type = 'button';
+              btn.appendChild(createSocialSvg(p.id, 13));
+              btn.appendChild(el('span', '', p.label));
+              btn.addEventListener('click', function () {
+                state.showSocial = true;
+                state.socialPlatform = p.id;
+                saveState();
+                setupRotationTimer();
+                renderSocialControls();
+                renderOverlayPill();
+                renderUrlBuilder();
+              });
+              platGrid.appendChild(btn);
+            })(SOCIAL_LIST[i]);
+          }
+          var hideBtn = el('button', !isOn ? 'chip-btn active' : 'chip-btn');
+          hideBtn.type = 'button';
+          hideBtn.appendChild(createSocialSvg('none', 13));
+          hideBtn.appendChild(el('span', '', 'None'));
+          hideBtn.addEventListener('click', function () {
+            state.showSocial = false;
+            state.socialPlatform = 'none';
+            saveState();
+            setupRotationTimer();
+            renderSocialControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          platGrid.appendChild(hideBtn);
+          els.socialControls.appendChild(platGrid);
+
+          var posRow = el('div', 'grid-2 mt-2');
+          var inBtn = el('button', state.socialPos === 'inline' ? 'chip-btn active' : 'chip-btn', 'Inline');
+          inBtn.type = 'button';
+          inBtn.addEventListener('click', function () {
+            state.socialPos = 'inline';
+            saveState();
+            renderSocialControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          var botBtn = el('button', state.socialPos === 'bottom' ? 'chip-btn active' : 'chip-btn', 'Bottom Strip');
+          botBtn.type = 'button';
+          botBtn.addEventListener('click', function () {
+            state.socialPos = 'bottom';
+            saveState();
+            renderSocialControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          posRow.appendChild(inBtn);
+          posRow.appendChild(botBtn);
+          els.socialControls.appendChild(posRow);
+
+          var rotBtn = el('button', state.autoRotate ? 'chip-btn active-win w-full mt-2' : 'chip-btn w-full mt-2', state.autoRotate ? 'Auto-Rotate Socials: ON' : 'Auto-Rotate Socials: OFF');
+          rotBtn.type = 'button';
+          rotBtn.addEventListener('click', function () {
+            state.autoRotate = !state.autoRotate;
+            if (state.autoRotate && state.rotatePlatforms.indexOf(state.socialPlatform) === -1) {
+              state.socialPlatform = state.rotatePlatforms[0] || 'instagram';
+            }
+            saveState();
+            setupRotationTimer();
+            renderSocialControls();
+            renderOverlayPill();
+            renderUrlBuilder();
+          });
+          els.socialControls.appendChild(rotBtn);
+
+          var spdRow = el('div', 'grid-4 mt-2');
+          var s;
+          for (s = 0; s < ROT_SPEEDS.length; s++) {
+            (function (sec) {
+              var sb = el('button', state.rotSec === sec ? 'chip-btn active' : 'chip-btn', String(sec) + 's');
+              sb.type = 'button';
+              sb.addEventListener('click', function () {
+                state.rotSec = sec;
+                saveState();
+                setupRotationTimer();
+                renderSocialControls();
+                renderUrlBuilder();
+              });
+              spdRow.appendChild(sb);
+            })(ROT_SPEEDS[s]);
+          }
+          els.socialControls.appendChild(spdRow);
+        } catch (e) {}
+      }
+
+      function renderHandlesEditor() {
+        try {
+          if (!els.handlesEditor) { return; }
+          clearNode(els.handlesEditor);
+
+          var hdr = el('div', 'row mb-2');
+          hdr.appendChild(el('span', 'field-label flex-1', 'Per-Platform Handles & Rotation'));
+          var rstBtn = el('button', 'chip-btn', 'Reset Defaults');
+          rstBtn.type = 'button';
+          rstBtn.style.minHeight = '30px';
+          rstBtn.style.padding = '2px 8px';
+          rstBtn.style.fontSize = '10px';
+          rstBtn.addEventListener('click', function () {
+            var j;
+            for (j = 0; j < SOCIAL_LIST.length; j++) {
+              state.socialHandles[SOCIAL_LIST[j].id] = SOCIAL_LIST[j].defaultHandle;
+            }
+            state.rotatePlatforms = ['instagram', 'youtube', 'kick'];
+            saveState();
+            setupRotationTimer();
+            renderHandlesEditor();
+            renderOverlayPill();
+            renderUrlBuilder();
+            showToast('Handles reset');
+          });
+          hdr.appendChild(rstBtn);
+          els.handlesEditor.appendChild(hdr);
+
+          var list = el('div', 'handle-list');
+          var i;
+          for (i = 0; i < SOCIAL_LIST.length; i++) {
+            (function (plat) {
+              var row = el('div', 'handle-row');
+              var pTag = el('div', 'handle-plat');
+              pTag.appendChild(createSocialSvg(plat.id, 14));
+              pTag.appendChild(el('span', '', plat.label));
+              row.appendChild(pTag);
+
+              var inp = document.createElement('input');
+              inp.type = 'text';
+              inp.className = 'handle-input';
+              inp.placeholder = plat.defaultHandle;
+              inp.value = (state.socialHandles[plat.id] !== undefined) ? state.socialHandles[plat.id] : plat.defaultHandle;
+              inp.addEventListener('input', function () {
+                state.socialHandles[plat.id] = inp.value;
+                saveState();
+                renderOverlayPill();
+                renderUrlBuilder();
+              });
+              row.appendChild(inp);
+
+              var selected = state.rotatePlatforms.indexOf(plat.id) !== -1;
+              var rBtn = el('button', selected ? 'rot-btn on' : 'rot-btn', selected ? 'Rot ON' : 'Rot OFF');
+              rBtn.type = 'button';
+              rBtn.addEventListener('click', function () {
+                var idx = state.rotatePlatforms.indexOf(plat.id);
+                if (idx !== -1) {
+                  if (state.rotatePlatforms.length <= 1) {
+                    showToast('Keep at least 1 platform in rotation');
+                    return;
+                  }
+                  state.rotatePlatforms.splice(idx, 1);
+                } else {
+                  state.rotatePlatforms.push(plat.id);
+                }
+                saveState();
+                setupRotationTimer();
+                renderHandlesEditor();
+                renderUrlBuilder();
+              });
+              row.appendChild(rBtn);
+              list.appendChild(row);
+            })(SOCIAL_LIST[i]);
+          }
+          els.handlesEditor.appendChild(list);
+        } catch (e) {}
+      }
+
+      function renderStatsAndChart() {
+        try {
+          if (els.kpiGrid) {
+            clearNode(els.kpiGrid);
+            var total = state.history.length;
+            var winsCount = 0;
+            var netRR = 0;
+            var i;
+            for (i = 0; i < total; i++) {
+              if (state.history[i].result === 'WIN') { winsCount += 1; }
+              netRR += Number(state.history[i].delta || 0);
+            }
+            var wr = total > 0 ? Math.round((winsCount / total) * 100) + '%' : '0%';
+            var kpis = [
+              { v: wr, l: 'WIN RATE', c: 'text-win' },
+              { v: (netRR >= 0 ? '+' : '') + String(netRR), l: 'NET RR', c: netRR >= 0 ? 'text-win' : 'text-loss' },
+              { v: String(total), l: 'MATCHES', c: '' },
+              { v: formatTodayRR(state.todayRR), l: 'TODAY', c: state.todayRR > 0 ? 'text-win' : (state.todayRR < 0 ? 'text-loss' : 'muted') }
+            ];
+            var k;
+            for (k = 0; k < kpis.length; k++) {
+              var box = el('div', 'kpi-box');
+              box.appendChild(el('div', 'kpi-val ' + kpis[k].c, kpis[k].v));
+              box.appendChild(el('div', 'kpi-lbl', kpis[k].l));
+              els.kpiGrid.appendChild(box);
+            }
+          }
+
+          if (els.chartBox) {
+            clearNode(els.chartBox);
+            var svg = svgEl('svg', { viewBox: '0 0 340 96', width: '100%', height: '96' });
+            var g;
+            for (g = 0; g < 3; g++) {
+              svg.appendChild(svgEl('line', { x1: 14, y1: 18 + g * 28, x2: 326, y2: 18 + g * 28, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }));
+            }
+            if (state.history.length < 2) {
+              var t = svgEl('text', { x: 170, y: 52, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif' });
+              t.textContent = 'Log at least 2 matches to view RR chart';
+              svg.appendChild(t);
+            } else {
+              var pts = state.history.slice(0, 15).reverse();
+              var minR = pts[0].rrAfter;
+              var maxR = pts[0].rrAfter;
+              var p;
+              for (p = 1; p < pts.length; p++) {
+                if (pts[p].rrAfter < minR) { minR = pts[p].rrAfter; }
+                if (pts[p].rrAfter > maxR) { maxR = pts[p].rrAfter; }
+              }
+              if (maxR === minR) { maxR += 10; minR = Math.max(0, minR - 10); }
+              var poly = [];
+              var idx, x, y;
+              for (idx = 0; idx < pts.length; idx++) {
+                x = 18 + (idx / (pts.length - 1)) * 304;
+                y = 76 - ((pts[idx].rrAfter - minR) / (maxR - minR)) * 54;
+                poly.push(x.toFixed(1) + ',' + y.toFixed(1));
+              }
+              svg.appendChild(svgEl('polyline', {
+                points: poly.join(' '),
+                fill: 'none',
+                stroke: getRankColor(state.rank),
+                'stroke-width': '2.5',
+                'stroke-linejoin': 'round',
+                'stroke-linecap': 'round'
+              }));
+              var c, cx, cy;
+              for (c = 0; c < pts.length; c++) {
+                cx = 18 + (c / (pts.length - 1)) * 304;
+                cy = 76 - ((pts[c].rrAfter - minR) / (maxR - minR)) * 54;
+                svg.appendChild(svgEl('circle', {
+                  cx: cx.toFixed(1),
+                  cy: cy.toFixed(1),
+                  r: c === pts.length - 1 ? '4' : '2.8',
+                  fill: pts[c].result === 'WIN' ? '#34d399' : (pts[c].result === 'LOSS' ? '#fb7185' : '#94a3b8')
+                }));
+              }
+            }
+            els.chartBox.appendChild(svg);
+          }
+        } catch (e) {}
+      }
+
+      function renderHistory() {
+        try {
+          if (!els.undoSlot || !els.historyList) { return; }
+          clearNode(els.undoSlot);
+
+          if (ui.deletedBackup) {
+            var ub = el('div', 'undo-bar');
+            ub.appendChild(el('span', '', 'Deleted ' + ui.deletedBackup.item.result + ' match'));
+            var uBtn = el('button', 'chip-btn active', 'Undo');
+            uBtn.type = 'button';
+            uBtn.addEventListener('click', function () {
+              var restored = ui.deletedBackup.item;
+              state.history.splice(ui.deletedBackup.index, 0, restored);
+              if (!restored.date || restored.date === getTodayDateStr()) {
+                state.todayRR = (parseInt(state.todayRR, 10) || 0) + Number(restored.delta || 0);
+              }
+              ui.deletedBackup = null;
               saveState();
               renderAll();
             });
-            row.appendChild(del);
-            els.historyList.appendChild(row);
-          })(i, state.history[i]);
-        }
+            ub.appendChild(uBtn);
+            els.undoSlot.appendChild(ub);
+          }
+
+          clearNode(els.historyList);
+          if (state.history.length === 0) {
+            var empty = el('div', 'muted', 'No matches logged yet.');
+            empty.style.textAlign = 'center';
+            empty.style.padding = '12px 0';
+            empty.style.fontSize = '12px';
+            els.historyList.appendChild(empty);
+            return;
+          }
+
+          var i;
+          for (i = 0; i < state.history.length; i++) {
+            (function (idx, item) {
+              var row = el('div', 'history-item');
+              row.appendChild(createRankIconNode(item.rank, item.division, 28, true));
+
+              var meta = el('div', 'history-meta');
+              meta.appendChild(el('div', 'history-title', item.result + ' · ' + (item.fromLabel || item.rank) + ' → ' + (item.toLabel || getRankLabel(item.rank, item.division))));
+              meta.appendChild(el('div', 'history-sub', String(item.rrAfter) + ' RR · ' + item.ts + (item.note ? ' · ' + item.note : '')));
+              row.appendChild(meta);
+
+              var dCls = item.delta > 0 ? 'text-win' : (item.delta < 0 ? 'text-loss' : 'muted');
+              var dEl = el('div', 'font-display ' + dCls, (item.delta > 0 ? '+' : '') + String(item.delta));
+              dEl.style.fontSize = '13px';
+              dEl.style.fontWeight = '700';
+              row.appendChild(dEl);
+
+              var del = el('button', 'btn-del-mini', '×');
+              del.type = 'button';
+              del.addEventListener('click', function () {
+                ui.deletedBackup = { item: item, index: idx };
+                state.history.splice(idx, 1);
+                if (!item.date || item.date === getTodayDateStr()) {
+                  state.todayRR = (parseInt(state.todayRR, 10) || 0) - Number(item.delta || 0);
+                }
+                saveState();
+                renderAll();
+              });
+              row.appendChild(del);
+              els.historyList.appendChild(row);
+            })(i, state.history[i]);
+          }
+        } catch (e) {}
       }
 
       function renderUrlBuilder() {
-        if (els.urlInput) {
-          els.urlInput.value = buildOverlayUrl();
-        }
+        try {
+          if (els.urlInput) {
+            els.urlInput.value = buildOverlayUrl();
+          }
+        } catch (e) {}
       }
 
       function renderSupabasePanel() {
-        if (!els.supaBody) { return; }
-        clearNode(els.supaBody);
-        if (!ui.supabaseOpen) {
-          els.supaBody.classList.add('hidden');
-          return;
-        }
-        els.supaBody.classList.remove('hidden');
+        try {
+          if (!els.supaBody) { return; }
+          clearNode(els.supaBody);
+          if (!ui.supabaseOpen) {
+            els.supaBody.classList.add('hidden');
+            return;
+          }
+          els.supaBody.classList.remove('hidden');
 
-        els.supaBody.appendChild(el('label', 'field-label', 'Supabase URL'));
-        var uInp = document.createElement('input');
-        uInp.type = 'url';
-        uInp.placeholder = 'https://xxxx.supabase.co';
-        uInp.value = state.supabase.url || '';
-        els.supaBody.appendChild(uInp);
+          els.supaBody.appendChild(el('label', 'field-label', 'Supabase URL'));
+          var uInp = document.createElement('input');
+          uInp.type = 'url';
+          uInp.placeholder = 'https://xxxx.supabase.co';
+          uInp.value = state.supabase.url || '';
+          els.supaBody.appendChild(uInp);
 
-        els.supaBody.appendChild(el('label', 'field-label mt-2', 'Anon Key'));
-        var kInp = document.createElement('input');
-        kInp.type = 'password';
-        kInp.placeholder = 'eyJhbGci...';
-        kInp.value = state.supabase.anonKey || '';
-        els.supaBody.appendChild(kInp);
+          els.supaBody.appendChild(el('label', 'field-label mt-2', 'Anon Key'));
+          var kInp = document.createElement('input');
+          kInp.type = 'password';
+          kInp.placeholder = 'eyJhbGci...';
+          kInp.value = state.supabase.anonKey || '';
+          els.supaBody.appendChild(kInp);
 
-        var tRow = el('div', 'grid-2 mt-2');
-        var tW = el('div', '');
-        tW.appendChild(el('label', 'field-label', 'Table Name'));
-        var tInp = document.createElement('input');
-        tInp.type = 'text';
-        tInp.value = state.supabase.table || 'rank_settings';
-        tW.appendChild(tInp);
-        var idW = el('div', '');
-        idW.appendChild(el('label', 'field-label', 'Row ID'));
-        var idInp = document.createElement('input');
-        idInp.type = 'text';
-        idInp.value = state.supabase.rowId || '1';
-        idW.appendChild(idInp);
-        tRow.appendChild(tW);
-        tRow.appendChild(idW);
-        els.supaBody.appendChild(tRow);
+          var tRow = el('div', 'grid-2 mt-2');
+          var tW = el('div', '');
+          tW.appendChild(el('label', 'field-label', 'Table Name'));
+          var tInp = document.createElement('input');
+          tInp.type = 'text';
+          tInp.value = state.supabase.table || 'rank_settings';
+          tW.appendChild(tInp);
+          var idW = el('div', '');
+          idW.appendChild(el('label', 'field-label', 'Row ID'));
+          var idInp = document.createElement('input');
+          idInp.type = 'text';
+          idInp.value = state.supabase.rowId || '1';
+          idW.appendChild(idInp);
+          tRow.appendChild(tW);
+          tRow.appendChild(idW);
+          els.supaBody.appendChild(tRow);
 
-        var saveRow = el('div', 'grid-2 mt-2');
-        var saveBtn = el('button', 'btn-primary', 'Save Config');
-        saveBtn.type = 'button';
-        saveBtn.addEventListener('click', function () {
-          state.supabase.url = uInp.value.trim();
-          state.supabase.anonKey = kInp.value.trim();
-          state.supabase.table = tInp.value.trim() || 'rank_settings';
-          state.supabase.rowId = idInp.value.trim() || '1';
-          saveState();
-          setupPollTimer();
-          ui.syncStatus = 'Config saved';
-          renderSupabasePanel();
-          showToast('Saved Supabase config');
-        });
-        var pollBtn = el('button', state.supabase.autoPoll ? 'chip-btn active-win' : 'chip-btn', state.supabase.autoPoll ? '5s Poll: ON' : '5s Poll: OFF');
-        pollBtn.type = 'button';
-        pollBtn.addEventListener('click', function () {
-          state.supabase.autoPoll = !state.supabase.autoPoll;
-          saveState();
-          setupPollTimer();
-          renderSupabasePanel();
-        });
-        saveRow.appendChild(saveBtn);
-        saveRow.appendChild(pollBtn);
-        els.supaBody.appendChild(saveRow);
+          var saveRow = el('div', 'grid-2 mt-2');
+          var saveBtn = el('button', 'btn-primary', 'Save Config');
+          saveBtn.type = 'button';
+          saveBtn.addEventListener('click', function () {
+            state.supabase.url = uInp.value.trim();
+            state.supabase.anonKey = kInp.value.trim();
+            state.supabase.table = tInp.value.trim() || 'rank_settings';
+            state.supabase.rowId = idInp.value.trim() || '1';
+            saveState();
+            setupPollTimer();
+            ui.syncStatus = 'Config saved';
+            renderSupabasePanel();
+            showToast('Saved Supabase config');
+          });
+          var pollBtn = el('button', state.supabase.autoPoll ? 'chip-btn active-win' : 'chip-btn', state.supabase.autoPoll ? '5s Poll: ON' : '5s Poll: OFF');
+          pollBtn.type = 'button';
+          pollBtn.addEventListener('click', function () {
+            state.supabase.autoPoll = !state.supabase.autoPoll;
+            saveState();
+            setupPollTimer();
+            renderSupabasePanel();
+          });
+          saveRow.appendChild(saveBtn);
+          saveRow.appendChild(pollBtn);
+          els.supaBody.appendChild(saveRow);
 
-        var ppRow = el('div', 'grid-2 mt-2');
-        var pushBtn = el('button', 'btn-primary', 'Push Now');
-        pushBtn.type = 'button';
-        pushBtn.addEventListener('click', function () { supabasePush(); });
-        var pullBtn = el('button', 'chip-btn', 'Pull Now');
-        pullBtn.type = 'button';
-        pullBtn.addEventListener('click', function () { supabasePull(false); });
-        ppRow.appendChild(pushBtn);
-        ppRow.appendChild(pullBtn);
-        els.supaBody.appendChild(ppRow);
-
-        els.supaBody.appendChild(el('div', 'helper-text mt-2', 'Status: ' + ui.syncStatus));
-        els.supaBody.appendChild(el('div', 'divider'));
-        els.supaBody.appendChild(el('label', 'field-label', 'Email / Password Sign-In'));
-
-        if (state.supabase.accessToken) {
-          var sRow = el('div', 'row');
-          sRow.appendChild(el('span', 'helper-text flex-1', 'Signed in: ' + (state.supabase.userEmail || 'User')));
-          var outBtn = el('button', 'chip-btn', 'Sign Out');
-          outBtn.type = 'button';
-          outBtn.addEventListener('click', function () {
-            state.supabase.accessToken = '';
-            state.supabase.userEmail = '';
+          var socSyncBtn = el('button', state.supabase.socialSync ? 'chip-btn active-win w-full mt-2' : 'chip-btn w-full mt-2', state.supabase.socialSync ? 'Social Sync: ON' : 'Social Sync: OFF (Safe)');
+          socSyncBtn.type = 'button';
+          socSyncBtn.addEventListener('click', function () {
+            state.supabase.socialSync = !state.supabase.socialSync;
             saveState();
             renderSupabasePanel();
           });
-          sRow.appendChild(outBtn);
-          els.supaBody.appendChild(sRow);
-        } else {
-          var aRow = el('div', 'grid-2');
-          var em = document.createElement('input');
-          em.type = 'email';
-          em.placeholder = 'Email';
-          em.value = state.supabase.email || '';
-          var pw = document.createElement('input');
-          pw.type = 'password';
-          pw.placeholder = 'Password';
-          aRow.appendChild(em);
-          aRow.appendChild(pw);
-          els.supaBody.appendChild(aRow);
-          var inBtn = el('button', 'chip-btn w-full mt-2', 'Sign In');
-          inBtn.type = 'button';
-          inBtn.addEventListener('click', function () { supabaseSignIn(em.value.trim(), pw.value); });
-          els.supaBody.appendChild(inBtn);
-        }
+          els.supaBody.appendChild(socSyncBtn);
 
-        els.supaBody.appendChild(el('div', 'divider'));
-        var sqlText =
-          'ALTER TABLE rank_settings DROP CONSTRAINT IF EXISTS valid_tier;\n' +
-          'ALTER TABLE rank_settings ADD CONSTRAINT valid_tier CHECK (tier BETWEEN 1 AND 4);';
-        var sqlHdr = el('div', 'row');
-        sqlHdr.appendChild(el('label', 'field-label flex-1', 'valid_tier SQL Fix'));
-        var copySql = el('button', 'chip-btn', 'Copy SQL');
-        copySql.type = 'button';
-        copySql.addEventListener('click', function () { copyTextSafe(sqlText); });
-        sqlHdr.appendChild(copySql);
-        els.supaBody.appendChild(sqlHdr);
-        els.supaBody.appendChild(el('div', 'code-box mt-2', sqlText));
+          var ppRow = el('div', 'grid-2 mt-2');
+          var pushBtn = el('button', 'btn-primary', 'Push Now');
+          pushBtn.type = 'button';
+          pushBtn.addEventListener('click', function () { supabasePush(); });
+          var pullBtn = el('button', 'chip-btn', 'Pull Now');
+          pullBtn.type = 'button';
+          pullBtn.addEventListener('click', function () { supabasePull(false); });
+          ppRow.appendChild(pushBtn);
+          ppRow.appendChild(pullBtn);
+          els.supaBody.appendChild(ppRow);
+
+          els.supaBody.appendChild(el('div', 'helper-text mt-2', 'Status: ' + ui.syncStatus));
+          els.supaBody.appendChild(el('div', 'divider'));
+          els.supaBody.appendChild(el('label', 'field-label', 'Email / Password Sign-In'));
+
+          if (state.supabase.accessToken) {
+            var sRow = el('div', 'row');
+            sRow.appendChild(el('span', 'helper-text flex-1', 'Signed in: ' + (state.supabase.userEmail || 'User')));
+            var outBtn = el('button', 'chip-btn', 'Sign Out');
+            outBtn.type = 'button';
+            outBtn.addEventListener('click', function () {
+              state.supabase.accessToken = '';
+              state.supabase.userEmail = '';
+              saveState();
+              renderSupabasePanel();
+            });
+            sRow.appendChild(outBtn);
+            els.supaBody.appendChild(sRow);
+          } else {
+            var aRow = el('div', 'grid-2');
+            var em = document.createElement('input');
+            em.type = 'email';
+            em.placeholder = 'Email';
+            em.value = state.supabase.email || '';
+            var pw = document.createElement('input');
+            pw.type = 'password';
+            pw.placeholder = 'Password';
+            aRow.appendChild(em);
+            aRow.appendChild(pw);
+            els.supaBody.appendChild(aRow);
+            var inBtn = el('button', 'chip-btn w-full mt-2', 'Sign In');
+            inBtn.type = 'button';
+            inBtn.addEventListener('click', function () { supabaseSignIn(em.value.trim(), pw.value); });
+            els.supaBody.appendChild(inBtn);
+          }
+
+          els.supaBody.appendChild(el('div', 'divider'));
+          var sqlText =
+            'ALTER TABLE rank_settings DROP CONSTRAINT IF EXISTS valid_tier;\n' +
+            'ALTER TABLE rank_settings ADD CONSTRAINT valid_tier CHECK (tier BETWEEN 1 AND 4);\n' +
+            'ALTER TABLE rank_settings ADD COLUMN IF NOT EXISTS social_platform text;\n' +
+            'ALTER TABLE rank_settings ADD COLUMN IF NOT EXISTS social_handle text;';
+          var sqlHdr = el('div', 'row');
+          sqlHdr.appendChild(el('label', 'field-label flex-1', 'SQL Fix (valid_tier + social)'));
+          var copySql = el('button', 'chip-btn', 'Copy SQL');
+          copySql.type = 'button';
+          copySql.addEventListener('click', function () { copyTextSafe(sqlText); });
+          sqlHdr.appendChild(copySql);
+          els.supaBody.appendChild(sqlHdr);
+          els.supaBody.appendChild(el('div', 'code-box mt-2', sqlText));
+        } catch (e) {}
       }
 
       function renderAll() {
@@ -2447,6 +2878,7 @@
         renderOverlayPill();
         renderDisplayToggles();
         renderRankPicker();
+        renderIconOptions();
         renderGlowControls();
         renderSocialControls();
         renderHandlesEditor();
@@ -2499,6 +2931,20 @@
 
         /* 2. Quick Match Log & Rank Picker */
         var matchC = makeCard('Quick Match Log & Rank Picker');
+        var pRow = el('div', 'mb-2');
+        pRow.appendChild(el('label', 'field-label', 'Player Name'));
+        els.playerNameInput = document.createElement('input');
+        els.playerNameInput.type = 'text';
+        els.playerNameInput.value = state.playerName || 'JAATOG';
+        els.playerNameInput.addEventListener('input', function () {
+          state.playerName = els.playerNameInput.value || 'JAATOG';
+          saveState();
+          renderHeroCard();
+          renderOverlayPill();
+        });
+        pRow.appendChild(els.playerNameInput);
+        matchC.card.appendChild(pRow);
+
         var dRow = el('div', 'grid-2 mb-2');
         var wW = el('div', '');
         wW.appendChild(el('label', 'field-label', 'Win +RR'));
@@ -2570,6 +3016,21 @@
         rrRow.appendChild(els.rrInput);
         matchC.card.appendChild(rrRow);
 
+        var adjRow = el('div', 'grid-4 mt-2');
+        var deltas = [-5, -1, 1, 5];
+        var di;
+        for (di = 0; di < deltas.length; di++) {
+          (function (d) {
+            var b = el('button', 'chip-btn', (d > 0 ? '+' : '') + String(d) + ' RR');
+            b.type = 'button';
+            b.addEventListener('click', function () {
+              setManualRR((parseInt(state.rr, 10) || 0) + d);
+            });
+            adjRow.appendChild(b);
+          })(deltas[di]);
+        }
+        matchC.card.appendChild(adjRow);
+
         var rstBtn = el('button', 'chip-btn w-full mt-2', 'Reset Today W/L/RR');
         rstBtn.type = 'button';
         rstBtn.addEventListener('click', function () {
@@ -2617,15 +3078,54 @@
           renderUrlBuilder();
         });
         prevC.card.appendChild(els.scaleSlider);
+
+        els.autoScaleBtn = el('button', state.autoScale ? 'btn-win w-full mt-2' : 'chip-btn w-full mt-2', state.autoScale ? 'Auto-Fit Scale (StreamChamp): ON' : 'Auto-Fit Scale (StreamChamp): OFF');
+        els.autoScaleBtn.type = 'button';
+        els.autoScaleBtn.addEventListener('click', function () {
+          state.autoScale = !state.autoScale;
+          saveState();
+          renderOverlayPill();
+          renderUrlBuilder();
+        });
+        prevC.card.appendChild(els.autoScaleBtn);
+        prevC.card.appendChild(el('div', 'helper-text mt-2', 'ON: StreamChamp mein box bada/chhota karne par pill apne aap scale hoga. OFF: Manual % slider use hoga.'));
+
+        var flRow = el('div', 'grid-2 mt-2');
+        var promoBtn = el('button', 'chip-btn active-win', 'Test Promo Flash');
+        promoBtn.type = 'button';
+        promoBtn.addEventListener('click', function () { triggerFlash('flash-promo'); });
+        var demoBtn = el('button', 'chip-btn active', 'Test Demo Flash');
+        demoBtn.type = 'button';
+        demoBtn.addEventListener('click', function () { triggerFlash('flash-demo'); });
+        flRow.appendChild(promoBtn);
+        flRow.appendChild(demoBtn);
+        prevC.card.appendChild(flRow);
+
+        var openTabBtn = el('button', 'chip-btn w-full mt-2', 'Open Clean Overlay in New Tab');
+        openTabBtn.type = 'button';
+        openTabBtn.addEventListener('click', function () {
+          try {
+            window.open(buildOverlayUrl(), '_blank', 'noopener');
+          } catch (e) {
+            showToast('Copy URL below to open in StreamChamp');
+          }
+        });
+        prevC.card.appendChild(openTabBtn);
         app.appendChild(prevC.card);
 
-        /* 5. Glow Controls */
+        /* 5. Rank Icon Options */
+        var icoC = makeCard('Rank Icon Options');
+        els.iconOptsBody = el('div', '');
+        icoC.card.appendChild(els.iconOptsBody);
+        app.appendChild(icoC.card);
+
+        /* 6. Glow Controls */
         var glowC = makeCard('Glow Controls');
         els.glowBody = el('div', '');
         glowC.card.appendChild(els.glowBody);
         app.appendChild(glowC.card);
 
-        /* 6. Social Badge & Per-Platform Handles */
+        /* 7. Social Badge & Per-Platform Handles */
         var socC = makeCard('Social Badge & Handles');
         els.socialControls = el('div', '');
         socC.card.appendChild(els.socialControls);
@@ -2634,7 +3134,7 @@
         socC.card.appendChild(els.handlesEditor);
         app.appendChild(socC.card);
 
-        /* 7. StreamChamp URL Builder */
+        /* 8. StreamChamp URL Builder */
         var urlC = makeCard('StreamChamp URL Builder');
         els.urlInput = document.createElement('input');
         els.urlInput.type = 'text';
@@ -2651,7 +3151,7 @@
         urlC.card.appendChild(copyUrlBtn);
         app.appendChild(urlC.card);
 
-        /* 8. Stats, RR Chart & Match History */
+        /* 9. Stats, RR Chart & Match History */
         var stC = makeCard('Stats, RR Chart & Match History');
         els.kpiGrid = el('div', 'grid-4');
         stC.card.appendChild(els.kpiGrid);
@@ -2675,7 +3175,7 @@
         stC.card.appendChild(clrHist);
         app.appendChild(stC.card);
 
-        /* 9. Collapsible Supabase Sync */
+        /* 10. Collapsible Supabase Sync */
         var supaC = makeCard('Supabase Sync (Optional)');
         var expBtn = el('button', 'chip-btn', 'Expand');
         expBtn.type = 'button';
@@ -2699,21 +3199,27 @@
           loadState();
           applyUrlParams();
 
+          window.addEventListener('error', function (evt) {
+            var m = (evt && evt.message) ? evt.message : 'Unknown script error';
+            showVisibleError(m);
+          });
+
+          window.addEventListener('unhandledrejection', function (evt) {
+            var r = (evt && evt.reason) ? (evt.reason.message || String(evt.reason)) : 'Unhandled rejection';
+            showVisibleError(r);
+          });
+
           if (ui.cleanMode) {
             document.documentElement.classList.add('clean-mode');
             document.body.classList.add('clean-mode');
             var app = document.getElementById('app');
             if (app) { app.classList.add('hidden'); }
             renderOverlayPill();
+            setupResizeObservers();
             setupRotationTimer();
             setupPollTimer();
             return;
           }
-
-          window.addEventListener('error', function (evt) {
-            var m = (evt && evt.message) ? evt.message : 'Unknown script error';
-            showVisibleError(m);
-          });
 
           document.addEventListener('keydown', function (evt) {
             if (evt.key === 'Escape' && ui.fullscreen) {
@@ -2725,6 +3231,7 @@
 
           buildDashboard();
           renderAll();
+          setupResizeObservers();
           setupRotationTimer();
           setupPollTimer();
         } catch (err) {
