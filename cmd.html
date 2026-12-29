@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>JaatOG Quick Rank CMD</title>
+  <style>
+    :root{--bg:#0d141c;--card:#15202b;--line:#263647;--txt:#eef4f8;--mut:#8fa3b5;--red:#ff4655;--grn:#10b981;--amb:#f59e0b}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;padding:14px}
+    .wrap{max-width:520px;margin:0 auto;display:grid;gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+    h1{margin:0 0 4px;font-size:18px;letter-spacing:.4px}
+    .sub{margin:0;color:var(--mut);font-size:12px}
+    .row{display:flex;gap:8px;margin-top:10px}
+    .col{display:grid;gap:8px;margin-top:10px}
+    input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0c131a;color:var(--txt);font-size:15px}
+    button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;touch-action:manipulation}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-grn{background:var(--grn);color:#06130d}
+    .btn-mut{background:#233242;color:var(--txt)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .chip{padding:7px 10px;border-radius:999px;background:#1e2c3a;border:1px solid var(--line);color:var(--txt);font-size:12px;font-weight:600}
+    .status{font-size:13px;padding:10px;border-radius:10px;background:#0c131a;border:1px solid var(--line);white-space:pre-wrap;line-height:1.45}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#233242;color:var(--mut)}
+    .pill.ok{background:rgba(16,185,129,.18);color:#34d399}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <h1>JAATOG RANK CMD</h1>
+          <p class="sub">Type <code>w18</code>, <code>l15</code>, <code>set diamond 4 65</code>, <code>undo</code>, <code>reset</code></p>
+        </div>
+        <span id="authBadge" class="pill">OFFLINE</span>
+      </div>
+
+      <div id="authBox" class="col">
+        <input id="email" type="email" placeholder="Supabase email" autocomplete="email" />
+        <input id="password" type="password" placeholder="Supabase password" autocomplete="current-password" />
+        <button id="loginBtn" type="button" class="btn-grn">Sign In Once</button>
+      </div>
+
+      <div id="cmdBox" class="hidden">
+        <form id="cmdForm" class="row">
+          <input id="cmdInput" type="text" placeholder="w18 / l15 / set diamond 4 65" autocapitalize="none" autocorrect="off" />
+          <button type="submit" class="btn-red">Send</button>
+        </form>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <button id="refreshBtn" type="button" class="btn-mut" style="flex:1">Refresh Rank</button>
+          <button id="logoutBtn" type="button" class="btn-mut">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="output" class="status">Sign in to load current rank_settings (id=1).</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+  var SB_URL = 'https://vjncxunfjcpzljewahwb.supabase.co';
+  var SB_KEY = 'sb_publishable_jp9k3cIGzIxvBkiaVPueSQ_pG9fkUOn';
+  var SESSION_KEY = 'jaatog_cmd_sb_session_v1';
+  var RANKS = ['IRON','BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','ASCENDANT','IMMORTAL'];
+  var ALL_RANKS = ['UNRANKED'].concat(RANKS).concat(['RADIANT']);
+  var lastSnapshot = null;
+
+  var authBadge = document.getElementById('authBadge');
+  var authBox = document.getElementById('authBox');
+  var cmdBox = document.getElementById('cmdBox');
+  var emailEl = document.getElementById('email');
+  var passEl = document.getElementById('password');
+  var cmdForm = document.getElementById('cmdForm');
+  var cmdInput = document.getElementById('cmdInput');
+  var output = document.getElementById('output');
+
+  function loadSession(){
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(e){ return null; }
+  }
+  function saveSession(s){
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch(e){}
+  }
+  function istDate(){
+    return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+  }
+  function setAuthUI(signedIn, email){
+    authBadge.textContent = signedIn ? (email || 'CONNECTED') : 'OFFLINE';
+    authBadge.className = signedIn ? 'pill ok' : 'pill';
+    authBox.className = signedIn ? 'hidden' : 'col';
+    cmdBox.className = signedIn ? '' : 'hidden';
+  }
+  function fmt(r){
+    var label = (r.rank === 'RADIANT' || r.rank === 'UNRANKED') ? r.rank : (r.rank + ' ' + r.tier);
+    var trr = Number(r.today_rr || 0);
+    var sign = trr > 0 ? '+' + trr : '' + trr;
+    return label + ' · ' + r.rr + ' RR | ' + r.wins + 'W - ' + r.losses + 'L (Today: ' + sign + ' RR)';
+  }
+
+  function signIn(email, password){
+    return fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function(res){ return res.json().then(function(d){ return { ok:res.ok, d:d }; }); })
+      .then(function(x){
+        if (!x.ok || !x.d.access_token) throw new Error(x.d.msg || x.d.error_description || 'Login failed');
+        var sess = {
+          email: email,
+          access_token: x.d.access_token,
+          refresh_token: x.d.refresh_token,
+          expires_at: Date.now() + (x.d.expires_in || 3600) * 1000
+        };
+        saveSession(sess);
+        return sess;
+      });
+  }
+
+  function getToken(){
+    var s = loadSession();
+    if (!s || !s.refresh_token) return Promise.reject(new Error('Not signed in'));
+    if (Date.now() < (s.expires_at || 0) - 90000) return Promise.resolve(s.access_token);
+    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    }).then(function(res){ return res.json().then(function(d){ return { ok:res.ok, d:d }; }); })
+      .then(function(x){
+        if (!x.ok || !x.d.access_token) { saveSession(null); throw new Error('Session expired, sign in again'); }
+        s.access_token = x.d.access_token;
+        s.refresh_token = x.d.refresh_token || s.refresh_token;
+        s.expires_at = Date.now() + (x.d.expires_in || 3600) * 1000;
+        saveSession(s);
+        return s.access_token;
+      });
+  }
+
+  function fetchRow(){
+    return fetch(SB_URL + '/rest/v1/rank_settings?id=eq.1&select=*&rr=neq.-' + Math.floor(Math.random()*999999), {
+      headers: { apikey: SB_KEY, Accept: 'application/json' },
+      cache: 'no-store'
+    }).then(function(res){ return res.json().then(function(d){ return { ok:res.ok, d:d }; }); })
+      .then(function(x){
+        if (!x.ok || !x.d || !x.d.length) throw new Error('Row id=1 not found');
+        return x.d[0];
+      });
+  }
+
+  function patchRow(payload){
+    return getToken().then(function(token){
+      return fetch(SB_URL + '/rest/v1/rank_settings?id=eq.1', {
+        method: 'PATCH',
+        headers: {
+          apikey: SB_KEY,
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+    }).then(function(res){ return res.json().then(function(d){ return { ok:res.ok, d:d }; }); })
+      .then(function(x){
+        if (!x.ok) throw new Error((x.d && x.d.message) || 'Update failed');
+        return x.d[0];
+      });
+  }
+
+  function applyRR(row, delta, type){
+    var today = istDate();
+    var rank = String(row.rank || 'DIAMOND').toUpperCase();
+    var tier = Number(row.tier || 1);
+    var rr = Number(row.rr || 0);
+    var wins = Number(row.wins || 0);
+    var losses = Number(row.losses || 0);
+    var todayRR = row.today_date === today ? Number(row.today_rr || 0) : 0;
+    if (row.today_date !== today){ wins = 0; losses = 0; }
+    if (type === 'win') wins += 1;
+    if (type === 'loss') losses += 1;
+    todayRR += delta;
+    rr += delta;
+    var fx = null;
+
+    if (rank === 'RADIANT'){
+      tier = 0;
+      if (rr < 0){ rank = 'IMMORTAL'; tier = 4; rr = Math.max(0, 100 + rr); fx = 'demo'; }
+    } else if (rank === 'UNRANKED'){
+      tier = 0; rr = Math.max(0, rr);
+    } else {
+      var idx = RANKS.indexOf(rank);
+      if (idx === -1) idx = 5;
+      while (rr >= 100){
+        if (tier < 4){ tier += 1; rr -= 100; fx = 'promo'; }
+        else if (idx < RANKS.length - 1){ idx += 1; rank = RANKS[idx]; tier = 1; rr -= 100; fx = 'promo'; }
+        else { rank = 'RADIANT'; tier = 0; rr -= 100; fx = 'promo'; break; }
+      }
+      while (rr < 0 && rank !== 'RADIANT'){
+        if (tier > 1){ tier -= 1; rr += 100; fx = 'demo'; }
+        else if (idx > 0){ idx -= 1; rank = RANKS[idx]; tier = 4; rr += 100; fx = 'demo'; }
+        else { rr = 0; break; }
+      }
+    }
+
+    var handles = (row.social_handles && typeof row.social_handles === 'object') ? JSON.parse(JSON.stringify(row.social_handles)) : {};
+    if (fx) handles._fx = { type: fx, ts: Date.now() };
+
+    return {
+      rank: rank, tier: tier, rr: rr, wins: wins, losses: losses,
+      today_rr: todayRR, today_date: today, social_handles: handles,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function runCommand(raw){
+    var text = String(raw || '').trim().toLowerCase();
+    if (!text) return;
+    output.textContent = 'Syncing: ' + text + '...';
+
+    var mWin = text.match(/^(?:w\s*\+?|\+)(\d{1,3})$/);
+    var mLoss = text.match(/^(?:l\s*-?|-)(\d{1,3})$/);
+    var mDraw = text.match(/^d(?:\s*\+?(\d{1,2}))?$/);
+    var mSet = text.match(/^set\s+([a-z]+)(?:\s+(\d))?\s+(\d{1,4})$/);
+
+    if (text === 'rank' || text === 'status'){
+      return fetchRow().then(function(r){ output.textContent = 'Current: ' + fmt(r); });
+    }
+    if (text === 'reset'){
+      return fetchRow().then(function(cur){
+        lastSnapshot = cur;
+        return patchRow({ wins:0, losses:0, today_rr:0, today_date:istDate(), updated_at:new Date().toISOString() });
+      }).then(function(u){ output.textContent = 'Reset OK -> ' + fmt(u); });
+    }
+    if (text === 'undo'){
+      if (!lastSnapshot){ output.textContent = 'Nothing to undo in this session.'; return Promise.resolve(); }
+      var snap = lastSnapshot; lastSnapshot = null;
+      return patchRow({
+        rank:snap.rank, tier:snap.tier, rr:snap.rr, wins:snap.wins, losses:snap.losses,
+        today_rr:snap.today_rr, today_date:snap.today_date, updated_at:new Date().toISOString()
+      }).then(function(u){ output.textContent = 'Undone -> ' + fmt(u); });
+    }
+    if (mWin){
+      var pts = parseInt(mWin[1], 10);
+      return fetchRow().then(function(cur){ lastSnapshot = cur; return patchRow(applyRR(cur, pts, 'win')); })
+        .then(function(u){ output.textContent = 'WIN +' + pts + ' -> ' + fmt(u); });
+    }
+    if (mLoss){
+      var lpts = parseInt(mLoss[1], 10);
+      return fetchRow().then(function(cur){ lastSnapshot = cur; return patchRow(applyRR(cur, -lpts, 'loss')); })
+        .then(function(u){ output.textContent = 'LOSS -' + lpts + ' -> ' + fmt(u); });
+    }
+    if (mDraw){
+      var dpts = mDraw[1] ? parseInt(mDraw[1], 10) : 0;
+      return fetchRow().then(function(cur){ lastSnapshot = cur; return patchRow(applyRR(cur, dpts, 'draw')); })
+        .then(function(u){ output.textContent = 'DRAW +' + dpts + ' -> ' + fmt(u); });
+    }
+    if (mSet){
+      var rk = mSet[1].toUpperCase();
+      if (ALL_RANKS.indexOf(rk) === -1){ output.textContent = 'Invalid rank name.'; return Promise.resolve(); }
+      var tr = (rk === 'RADIANT' || rk === 'UNRANKED') ? 0 : Math.min(4, Math.max(1, parseInt(mSet[2] || '1', 10)));
+      var rrVal = parseInt(mSet[3], 10);
+      return fetchRow().then(function(cur){
+        lastSnapshot = cur;
+        return patchRow({ rank:rk, tier:tr, rr:rrVal, updated_at:new Date().toISOString() });
+      }).then(function(u){ output.textContent = 'Set OK -> ' + fmt(u); });
+    }
+    output.textContent = 'Unknown cmd. Try: w18, l15, set diamond 4 65, undo, reset, rank';
+  }
+
+  ['w18','w20','l15','l18','undo','reset','rank'].forEach(function(c){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = c;
+    b.addEventListener('click', function(){ runCommand(c)['catch'](function(e){ output.textContent = 'ERR: ' + e.message; }); });
+    document.getElementById('chips').appendChild(b);
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', function(){
+    output.textContent = 'Signing in...';
+    signIn(emailEl.value.trim(), passEl.value).then(function(s){
+      setAuthUI(true, s.email);
+      return fetchRow();
+    }).then(function(r){ output.textContent = 'Ready -> ' + fmt(r); })
+      ['catch'](function(e){ output.textContent = 'Login ERR: ' + e.message; });
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    saveSession(null); setAuthUI(false); output.textContent = 'Signed out.';
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', function(){
+    fetchRow().then(function(r){ output.textContent = 'Current: ' + fmt(r); })
+      ['catch'](function(e){ output.textContent = 'ERR: ' + e.message; });
+  });
+
+  cmdForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = cmdInput.value;
+    cmdInput.value = '';
+    runCommand(v)['catch'](function(e){ output.textContent = 'ERR: ' + e.message; });
+  });
+
+  var existing = loadSession();
+  if (existing && existing.refresh_token){
+    setAuthUI(true, existing.email);
+    fetchRow().then(function(r){ output.textContent = 'Current: ' + fmt(r); })
+      ['catch'](function(){ output.textContent = 'Ready. Send a command.'; });
+  }
+})();
+</script>
+</body>
+</html>
