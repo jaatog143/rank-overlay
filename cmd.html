@@ -33,7 +33,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div>
           <h1>JAATOG RANK CMD</h1>
-          <p class="sub">Type <code>w18</code>, <code>l15</code>, <code>set diamond 4 65</code>, <code>undo</code>, <code>reset</code></p>
+          <p class="sub">Type <code>w18</code>, <code>l15</code>, <code>promo</code>, <code>demo</code>, <code>set diamond 4 65</code>, <code>undo</code>, <code>reset</code></p>
         </div>
         <span id="authBadge" class="pill">OFFLINE</span>
       </div>
@@ -46,7 +46,7 @@
 
       <div id="cmdBox" class="hidden">
         <form id="cmdForm" class="row">
-          <input id="cmdInput" type="text" placeholder="w18 / l15 / set diamond 4 65" autocapitalize="none" autocorrect="off" />
+          <input id="cmdInput" type="text" placeholder="w18 / l15 / promo / demo / set diamond 4 65" autocapitalize="none" autocorrect="off" />
           <button type="submit" class="btn-red">Send</button>
         </form>
         <div class="chips" id="chips"></div>
@@ -232,6 +232,15 @@
     if (text === 'rank' || text === 'status'){
       return fetchRow().then(function(r){ output.textContent = 'Current: ' + fmt(r); });
     }
+    if (text === 'promo' || text === 'rankup' || text === 'demo' || text === 'demote'){
+      var fxType = (text === 'promo' || text === 'rankup') ? 'promo' : 'demo';
+      return fetchRow().then(function(cur){
+        var handles = (cur.social_handles && typeof cur.social_handles === 'object')
+          ? JSON.parse(JSON.stringify(cur.social_handles)) : {};
+        handles._fx = { type: fxType, ts: Date.now() };
+        return patchRow({ social_handles: handles, updated_at: new Date().toISOString() });
+      }).then(function(u){ output.textContent = fxType.toUpperCase() + ' FLASH SENT -> ' + fmt(u); });
+    }
     if (text === 'reset'){
       return fetchRow().then(function(cur){
         lastSnapshot = cur;
@@ -271,10 +280,10 @@
         return patchRow({ rank:rk, tier:tr, rr:rrVal, updated_at:new Date().toISOString() });
       }).then(function(u){ output.textContent = 'Set OK -> ' + fmt(u); });
     }
-    output.textContent = 'Unknown cmd. Try: w18, l15, set diamond 4 65, undo, reset, rank';
+    output.textContent = 'Unknown cmd. Try: w18, l15, promo, demo, set diamond 4 65, undo, reset, rank';
   }
 
-  ['w18','w20','l15','l18','undo','reset','rank'].forEach(function(c){
+  ['w18','w20','l15','l18','promo','demo','undo','reset','rank'].forEach(function(c){
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = c;
     b.addEventListener('click', function(){ runCommand(c)['catch'](function(e){ output.textContent = 'ERR: ' + e.message; }); });
