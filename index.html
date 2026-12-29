@@ -75,11 +75,13 @@
     .chip { min-height: 36px; padding: 5px 8px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: #0e1722; border: 1px solid var(--border2); color: var(--muted); }
     .chip.on { color: #fff; background: rgba(255,70,85,0.22); border-color: var(--accent); }
     .chip.on-win { color: #fff; background: rgba(16,185,129,0.22); border-color: var(--win); }
+    .chip.sm-btn { min-height: 28px; min-width: 28px; padding: 2px 7px; font-size: 12px; font-weight: 700; }
     .row { display: flex; align-items: center; gap: 7px; }
     .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .g5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .g6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
     .mt { margin-top: 8px; } .mb { margin-bottom: 8px; } .f1 { flex: 1; min-width: 0; } .wf { width: 100%; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); } .c-win { color: var(--win2); } .c-loss { color: var(--loss); }
@@ -104,26 +106,25 @@
     }
     .dbadge.sm { min-width: 12px; height: 10px; font-size: 7px; line-height: 8px; right: -2px; bottom: -2px; border-width: 1px; }
 
-    /* Overlay Preview & Pill */
+    /* Overlay Preview & Zero-Blink Persistent Pill */
     .stage { border-radius: 13px; border: 1px solid var(--border2); padding: 34px 12px; min-height: 156px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; margin: 8px 0; }
     .bg-dark { background: radial-gradient(circle, #1e2d3d 0%, #091017 100%); }
     .bg-grid { background-color: #0d1620; background-image: linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px); background-size: 18px 18px; }
     .bg-chroma { background: #00b140; }
     .bg-transp { background-color: #1a2634; background-image: linear-gradient(45deg, #25364a 25%, transparent 25%), linear-gradient(-45deg, #25364a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #25364a 75%), linear-gradient(-45deg, transparent 75%, #25364a 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
-    .ov-outer { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: visible; transform-origin: center center; transition: transform 0.14s ease; }
-    .ov-aura { position: absolute; inset: -22px; border-radius: 34px; filter: blur(20px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-    @keyframes glowPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.34; transform: scale(0.96); } }
-    @keyframes glowPulsePill { 0%, 100% { filter: brightness(1.1); } 50% { filter: brightness(0.78); } }
-    @keyframes promoFlash { 0% { transform: scale(1); } 30% { transform: scale(1.06); filter: brightness(1.4) drop-shadow(0 0 20px #34d399); } 100% { transform: scale(1); } }
-    @keyframes demoFlash { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); filter: brightness(1.3) drop-shadow(0 0 20px #ff4655); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
-    .ov-outer.blink .ov-aura { animation: glowPulse var(--bdur, 1.8s) ease-in-out infinite; }
-    .ov-outer.blink .ov-pill { animation: glowPulsePill var(--bdur, 1.8s) ease-in-out infinite; }
+    .ov-outer { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: visible; transform-origin: center center; will-change: transform; }
+    .pill-halo { position: absolute; inset: -22px; border-radius: 34px; filter: blur(20px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    @keyframes haloPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.28; transform: scale(0.95); } }
+    @keyframes promoFlash { 0% { transform: scale(1); } 30% { transform: scale(1.05); box-shadow: 0 0 28px rgba(52,211,153,0.95); } 100% { transform: scale(1); } }
+    @keyframes demoFlash { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); box-shadow: 0 0 28px rgba(255,70,85,0.95); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+    /* ZERO-BLINK: Only animate the background halo, NEVER opacity/brightness on pill text or icon */
+    .ov-outer.blink .pill-halo { animation: haloPulse var(--bdur, 1.8s) ease-in-out infinite; }
     .ov-pill.f-promo { animation: promoFlash 0.85s ease !important; }
     .ov-pill.f-demo { animation: demoFlash 0.75s ease !important; }
     .ov-pill {
       position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px;
       min-width: 282px; max-width: 352px; padding: 10px 13px; border-radius: 15px;
-      background: rgba(15,25,35,0.93); border: 1.5px solid rgba(192,136,252,0.72); backdrop-filter: blur(12px);
+      background: rgba(15,25,35,0.94); border: 1.5px solid rgba(192,136,252,0.72); backdrop-filter: blur(12px);
     }
     .ov-main { display: flex; align-items: center; gap: 10px; }
     .ov-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -139,6 +140,7 @@
     .hrow { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 10px; background: #0e1722; border: 1px solid var(--border2); }
     .hplat { display: inline-flex; align-items: center; gap: 5px; min-width: 74px; font-size: 11px; font-weight: 700; color: #e2e8f0; flex-shrink: 0; }
     .kpi { background: #0e1722; border: 1px solid var(--border); border-radius: 11px; padding: 8px 5px; text-align: center; }
+    .chart-box { background: #0e1722; border: 1px solid var(--border); border-radius: 11px; padding: 8px; margin-bottom: 8px; }
     .hlist { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .hitem { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; background: #0e1722; border: 1px solid var(--border); }
     .fs-ov { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -162,7 +164,7 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'jaatog_val_mobile_v10';
+      var STORAGE_KEY = 'jaatog_val_mobile_v11';
       var SESSION_KEY = 'jaatog_sb_session_v1';
       var SB_DEFAULT_URL = 'https://' + 'vjncxunfjcpzljewahwb' + '.supabase.co';
       var SB_DEFAULT_KEY = 'sb_publishable_jp9k3cIGzIxvBkiaVPueSQ_pG9fkUOn';
@@ -190,7 +192,8 @@
 
       var DEF = {
         playerName: 'JAATOG', rank: 'DIAMOND', division: 4, rr: 65, wins: 0, losses: 0,
-        todayRR: 0, todayDate: '', rrDelta: 20, showDiv: true, divBadge: true, showTodayRR: true,
+        todayRR: 0, todayDate: '', rrDelta: 20, autoWL: true,
+        showDiv: true, divBadge: true, showTodayRR: true,
         previewBg: 'grid', scale: 100, autoScale: true,
         glowEnabled: true, glowIntensity: 70, glowColor: 'rank', glowBlink: false, glowBlinkSpeed: 'normal',
         socialShow: true, socialPlatform: 'youtube', socialPos: 'inline', socialAutoRotate: false,
@@ -201,13 +204,15 @@
 
       var state = JSON.parse(JSON.stringify(DEF));
       var sess = null;
+      var committedRR = state.rr;
       var ui = {
         clean: false, debug: false, fs: false, advSb: false,
         syncing: false, syncErr: false, syncMsg: 'Ready', lastSync: '',
-        pollSeq: 0, pollStatus: 'WAIT', pollTime: '', lastSig: '', lastRotKey: '',
+        pollSeq: 0, pollStatus: 'WAIT', pollTime: '', lastAppliedSig: '', lastRotKey: '',
         flash: '', deleted: null
       };
       var els = {};
+      var pills = { preview: null, fs: null, clean: null };
       var timers = { rot: null, poll: null, wd: null, push: null, toast: null, flash: null, raf: null };
       var ro = null, pushing = false, pushQueued = false, pulling = false;
 
@@ -270,7 +275,7 @@
       function loadState() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) { state.todayDate = todayStr(); return; }
+          if (!raw) { state.todayDate = todayStr(); committedRR = state.rr; return; }
           var p = JSON.parse(raw); if (!p || typeof p !== 'object') { return; }
           Object.keys(DEF).forEach(function (k) {
             if (p[k] !== undefined && p[k] !== null) {
@@ -286,6 +291,7 @@
           if (!state.sbKey) { state.sbKey = SB_DEFAULT_KEY; }
           state.division = clampDiv(state.rank, state.division);
           ensureToday();
+          committedRR = Number(state.rr || 0);
         } catch (e) {}
       }
       function loadSess() { try { var r = localStorage.getItem(SESSION_KEY); var p = r ? JSON.parse(r) : null; sess = (p && p.access_token) ? p : null; } catch (e) { sess = null; } }
@@ -311,12 +317,251 @@
         return 'index.html?view=overlay&clean=1';
       }
 
+      /* ---- SVG & RANK ICONS ---- */
+      function shieldSvg(r, sz) {
+        var c = rCol(r), s = sEl('svg', { viewBox: '0 0 64 64', width: sz, height: sz });
+        s.setAttribute('class', 'rico-i');
+        s.appendChild(sEl('polygon', { points: '32,4 56,16 52,44 32,60 12,44 8,16', fill: '#131f2b', stroke: c, 'stroke-width': 4 }));
+        s.appendChild(sEl('polygon', { points: '32,20 41,32 32,44 23,32', fill: c }));
+        return s;
+      }
+      function rankIcon(r, d, sz, sm) {
+        var cd = clampDiv(r, d), w = el('span', 'rico-w');
+        w.style.width = sz + 'px'; w.style.height = sz + 'px';
+        var img = document.createElement('img'); img.className = 'rico-i'; img.alt = rLbl(r, cd); img.src = iconUrl(r, cd);
+        img.addEventListener('error', function () { if (img.parentNode) { img.parentNode.replaceChild(shieldSvg(r, sz), img); } });
+        w.appendChild(img);
+        if (state.divBadge && maxDiv(r) > 0 && ROMAN[String(cd)]) {
+          var b = el('span', sm ? 'dbadge sm' : 'dbadge', ROMAN[String(cd)]); b.style.borderColor = rCol(r); w.appendChild(b);
+        }
+        return w;
+      }
+      function crownSvg() { var s = sEl('svg', { viewBox: '0 0 24 24', width: 12, height: 12 }); s.appendChild(sEl('path', { d: 'M3 18L2 7l5.5 4L12 5l4.5 6L22 7l-1 11H3zm0 2h18v2H3v-2z', fill: '#facc15' })); return s; }
+      function socSvg(p, sz) {
+        var s = sEl('svg', { viewBox: '0 0 24 24', width: sz || 13, height: sz || 13 });
+        if (p === 'instagram') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 6, fill: '#e1306c' })); s.appendChild(sEl('circle', { cx: 12, cy: 12, r: 4.5, fill: 'none', stroke: '#fff', 'stroke-width': 2 })); }
+        else if (p === 'youtube') { s.appendChild(sEl('rect', { x: 2, y: 5, width: 20, height: 14, rx: 4, fill: '#ff0000' })); s.appendChild(sEl('polygon', { points: '10,9 16,12 10,15', fill: '#fff' })); }
+        else if (p === 'kick') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 4, fill: '#0b0e0f', stroke: '#53fc18', 'stroke-width': 1 })); s.appendChild(sEl('path', { d: 'M6 5h4v5h2V7h2V5h4v5h-2v4h2v5h-4v-2h-2v-3h-2v5H6V5z', fill: '#53fc18' })); }
+        else if (p === 'x') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 4, fill: '#000', stroke: '#475569', 'stroke-width': 1 })); s.appendChild(sEl('path', { d: 'M6.5 6l4.4 5.9L6.5 18h1.8l3.5-4.7L15.3 18h2.4l-4.6-6.2L17.4 6h-1.8l-3.3 4.4L9 6H6.5z', fill: '#fff' })); }
+        else if (p === 'discord') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 5, fill: '#5865f2' })); s.appendChild(sEl('path', { d: 'M8 10c1.3-1 2.6-1 4-1s2.7 0 4 1c1 1.8 1.2 4 .5 6-1.2.9-2.2 1.2-3 1l-.5-.8c-.6.1-1.4.1-2 0l-.5.8c-.8.2-1.8-.1-3-1-.7-2-.5-4.2.5-6z', fill: '#fff' })); }
+        else { s.appendChild(sEl('circle', { cx: 12, cy: 12, r: 8, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2 })); }
+        return s;
+      }
+
+      /* ---- CRITICAL FIX #1: ZERO-BLINK PERSISTENT PILL WIDGET ---- */
+      function curSocial() {
+        if (!state.socialShow || state.socialPlatform === 'none') { return null; }
+        var h = state.socialHandles[state.socialPlatform] ? String(state.socialHandles[state.socialPlatform]).trim() : '';
+        return h ? { p: state.socialPlatform, h: h } : null;
+      }
+      function createPillWidget(container) {
+        var out = el('div', 'ov-outer');
+        var halo = el('div', 'pill-halo');
+        out.appendChild(halo);
+
+        var pill = el('div', 'ov-pill');
+        var main = el('div', 'ov-main');
+
+        var iconWrap = el('span', 'rico-w');
+        iconWrap.style.width = '46px'; iconWrap.style.height = '46px';
+        var imgEl = document.createElement('img');
+        imgEl.className = 'rico-i';
+        var svgFb = el('span', 'rico-i hidden');
+        imgEl.addEventListener('error', function () {
+          imgEl.classList.add('hidden');
+          svgFb.classList.remove('hidden');
+          clr(svgFb); svgFb.appendChild(shieldSvg(state.rank, 46));
+        });
+        var badgeEl = el('span', 'dbadge hidden', '');
+        iconWrap.appendChild(imgEl); iconWrap.appendChild(svgFb); iconWrap.appendChild(badgeEl);
+        main.appendChild(iconWrap);
+
+        var mid = el('div', 'ov-mid');
+        var nr = el('div', 'row'); nr.style.gap = '5px'; nr.style.whiteSpace = 'nowrap';
+        var pl = el('span', 'font-d'); pl.style.display = 'inline-flex'; pl.style.alignItems = 'center'; pl.style.gap = '4px'; pl.style.fontSize = '13px'; pl.style.fontWeight = '700';
+        pl.appendChild(crownSvg());
+        var nameEl = el('span', '', 'JAATOG'); pl.appendChild(nameEl);
+        nr.appendChild(pl);
+
+        var inlineSoc = el('span', 'soc-b hidden');
+        var inlineSocIco = el('span', ''); inlineSocIco.style.display = 'inline-flex';
+        var inlineSocTxt = el('span', '', '');
+        inlineSoc.appendChild(inlineSocIco); inlineSoc.appendChild(inlineSocTxt);
+        nr.appendChild(inlineSoc);
+        mid.appendChild(nr);
+
+        var rr = el('div', 'row'); rr.style.gap = '6px'; rr.style.whiteSpace = 'nowrap';
+        var rankEl = el('span', 'font-d', ''); rankEl.style.fontSize = '16px'; rankEl.style.fontWeight = '700'; rankEl.style.lineHeight = '1';
+        var rrValEl = el('span', 'font-d', ''); rrValEl.style.fontSize = '12px'; rrValEl.style.fontWeight = '700';
+        rr.appendChild(rankEl); rr.appendChild(rrValEl); mid.appendChild(rr);
+
+        var tr = el('div', 'p-track'); tr.style.height = '6px';
+        var rrBarFillEl = el('div', 'p-fill'); tr.appendChild(rrBarFillEl); mid.appendChild(tr);
+        main.appendChild(mid);
+
+        var wl = el('div', 'ov-wl'), wln = el('div', 'font-d'); wln.style.fontSize = '12px'; wln.style.fontWeight = '700';
+        var wlWinsEl = el('span', 'c-win', '0W');
+        var wlLossesEl = el('span', 'c-loss', '0L');
+        wln.appendChild(wlWinsEl); wln.appendChild(el('span', 'muted', ' · ')); wln.appendChild(wlLossesEl);
+        wl.appendChild(wln);
+        var todayRrEl = el('div', 'trr zero', '0 RR');
+        wl.appendChild(todayRrEl);
+        main.appendChild(wl); pill.appendChild(main);
+
+        var botSoc = el('div', 'soc-s hidden');
+        var botSocIco = el('span', ''); botSocIco.style.display = 'inline-flex';
+        var botSocTxt = el('span', '', '');
+        botSoc.appendChild(botSocIco); botSoc.appendChild(botSocTxt);
+        pill.appendChild(botSoc);
+
+        out.appendChild(pill);
+        if (container) { container.appendChild(out); }
+        return {
+          outer: out, halo: halo, pill: pill, iconWrap: iconWrap, imgEl: imgEl, svgFb: svgFb, badgeEl: badgeEl,
+          nameEl: nameEl, rankEl: rankEl, rrValEl: rrValEl, rrBarFillEl: rrBarFillEl,
+          wlWinsEl: wlWinsEl, wlLossesEl: wlLossesEl, todayRrEl: todayRrEl,
+          inlineSoc: inlineSoc, inlineSocIco: inlineSocIco, inlineSocTxt: inlineSocTxt,
+          botSoc: botSoc, botSocIco: botSocIco, botSocTxt: botSocTxt, lastSocKey: ''
+        };
+      }
+      function updatePillWidget(refs) {
+        if (!refs) { return; }
+        var cd = clampDiv(state.rank, state.division), rc = rCol(state.rank), gh = glowHex();
+        var gp = Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) / 100;
+
+        refs.outer.className = 'ov-outer' + (state.glowEnabled && gp > 0 && state.glowBlink ? ' blink' : '');
+        if (state.glowBlink) {
+          refs.outer.style.setProperty('--bdur', state.glowBlinkSpeed === 'slow' ? '3s' : (state.glowBlinkSpeed === 'fast' ? '0.9s' : '1.8s'));
+        }
+        if (state.glowEnabled && gp > 0) {
+          refs.halo.style.background = 'radial-gradient(circle,' + rgba(gh, 0.56 * gp) + ' 0%,' + rgba(gh, 0.1 * gp) + ' 60%,transparent 80%)';
+          refs.halo.style.opacity = '1';
+          refs.pill.style.borderColor = rgba(gh, 0.5 + 0.5 * gp);
+          refs.pill.style.boxShadow = '0 0 ' + Math.round(14 + 24 * gp) + 'px ' + rgba(gh, 0.5 * gp) + ',inset 0 0 ' + Math.round(8 + 10 * gp) + 'px ' + rgba(gh, 0.2 * gp) + ',0 10px 26px rgba(0,0,0,0.65)';
+          refs.iconWrap.style.filter = 'drop-shadow(0 0 ' + Math.round(6 + 10 * gp) + 'px ' + rgba(gh, 0.7 * gp) + ')';
+        } else {
+          refs.halo.style.opacity = '0';
+          refs.pill.style.borderColor = 'rgba(255,255,255,0.16)';
+          refs.pill.style.boxShadow = '0 10px 26px rgba(0,0,0,0.6)';
+          refs.iconWrap.style.filter = 'none';
+        }
+        refs.pill.className = 'ov-pill' + (ui.flash ? (' ' + ui.flash) : '');
+
+        /* ZERO-BLINK: Only update imgEl.src when the URL actually changes */
+        var nextUrl = iconUrl(state.rank, cd);
+        if (refs.imgEl.getAttribute('data-url') !== nextUrl) {
+          refs.imgEl.setAttribute('data-url', nextUrl);
+          refs.imgEl.classList.remove('hidden');
+          refs.svgFb.classList.add('hidden');
+          refs.imgEl.alt = rLbl(state.rank, cd);
+          refs.imgEl.src = nextUrl;
+        }
+        if (state.divBadge && maxDiv(state.rank) > 0 && ROMAN[String(cd)]) {
+          refs.badgeEl.className = 'dbadge';
+          refs.badgeEl.textContent = ROMAN[String(cd)];
+          refs.badgeEl.style.borderColor = rc;
+        } else {
+          refs.badgeEl.className = 'dbadge hidden';
+        }
+
+        refs.nameEl.textContent = (state.playerName || 'JAATOG').toUpperCase();
+        refs.rankEl.textContent = rLbl(state.rank, cd);
+        refs.rankEl.style.color = rc;
+        refs.rrValEl.textContent = state.rr + ' RR';
+
+        var pct = uncapped(state.rank) ? Math.min(100, (state.rr % 100) || (state.rr > 0 ? 100 : 0)) : Math.min(100, Math.max(0, state.rr));
+        refs.rrBarFillEl.style.width = pct + '%';
+        refs.rrBarFillEl.style.backgroundColor = rc;
+
+        refs.wlWinsEl.textContent = state.wins + 'W';
+        refs.wlLossesEl.textContent = state.losses + 'L';
+        if (state.showTodayRR) {
+          refs.todayRrEl.className = clsTRR(state.todayRR);
+          refs.todayRrEl.textContent = fmtTRR(state.todayRR);
+        } else {
+          refs.todayRrEl.className = 'muted';
+          refs.todayRrEl.textContent = 'TODAY';
+        }
+
+        var soc = curSocial();
+        var sKey = soc ? (soc.p + '|' + state.socialPos + '|' + soc.h) : 'none';
+        if (sKey !== refs.lastSocKey) {
+          refs.lastSocKey = sKey;
+          if (soc && state.socialPos === 'inline') {
+            refs.inlineSoc.classList.remove('hidden'); refs.botSoc.classList.add('hidden');
+            clr(refs.inlineSocIco); refs.inlineSocIco.appendChild(socSvg(soc.p, 12));
+            refs.inlineSocTxt.textContent = soc.h;
+          } else if (soc && state.socialPos === 'bottom') {
+            refs.inlineSoc.classList.add('hidden'); refs.botSoc.classList.remove('hidden');
+            clr(refs.botSocIco); refs.botSocIco.appendChild(socSvg(soc.p, 13));
+            refs.botSocTxt.textContent = soc.h;
+          } else {
+            refs.inlineSoc.classList.add('hidden'); refs.botSoc.classList.add('hidden');
+          }
+        }
+      }
+      /* ZERO-BLINK: Never reset transform before measuring; cache lastScale */
+      function applyAutoFitScale(wrap, cw, ch, cap) {
+        try {
+          if (!wrap || !cw || !ch) { return; }
+          var nw = wrap.offsetWidth || 300, nh = wrap.offsetHeight || 88;
+          var gp = (state.glowEnabled ? Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) : 0) / 100;
+          var pad = Math.round(28 + gp * 16);
+          var sf = Math.min(Math.max(40, cw - pad) / nw, Math.max(40, ch - pad) / nh);
+          sf = Math.max(0.3, Math.min(cap || 4.0, sf));
+          var prev = parseFloat(wrap.getAttribute('data-scale') || '0');
+          if (Math.abs(sf - prev) > 0.002) {
+            wrap.setAttribute('data-scale', sf.toFixed(4));
+            wrap.style.transform = 'scale(' + sf.toFixed(4) + ')';
+          }
+        } catch (e) {}
+      }
+      function syncScale() {
+        var c = ui.clean ? document.getElementById('cleanStage') : (ui.fs ? document.getElementById('fsOv') : els.stage);
+        var refs = ui.clean ? pills.clean : (ui.fs ? pills.fs : pills.preview);
+        if (!c || !refs || !refs.outer) { return; }
+        if (state.autoScale) {
+          var cap = (ui.clean || ui.fs) ? 4.0 : Math.max(0.5, Number(state.scale || 100) / 100);
+          applyAutoFitScale(refs.outer, c.clientWidth || innerWidth, c.clientHeight || innerHeight, cap);
+        } else {
+          var man = Number(state.scale || 100) / 100;
+          var prev = parseFloat(refs.outer.getAttribute('data-scale') || '0');
+          if (Math.abs(man - prev) > 0.002) {
+            refs.outer.setAttribute('data-scale', man.toFixed(4));
+            refs.outer.style.transform = 'scale(' + man.toFixed(4) + ')';
+          }
+        }
+      }
+      function schedScale() {
+        if (timers.raf && window.cancelAnimationFrame) { cancelAnimationFrame(timers.raf); }
+        if (window.requestAnimationFrame) { timers.raf = requestAnimationFrame(function () { timers.raf = null; syncScale(); }); }
+        else { syncScale(); }
+      }
+      function renderClean() {
+        var cs = document.getElementById('cleanStage'); if (!cs) { return; }
+        cs.classList.remove('hidden');
+        if (!pills.clean) { clr(cs); pills.clean = createPillWidget(cs); }
+        updatePillWidget(pills.clean);
+        schedScale(); renderDbg();
+      }
+      function flash(cls) {
+        ui.flash = cls;
+        if (ui.clean) { updatePillWidget(pills.clean); }
+        else { if (pills.preview) { updatePillWidget(pills.preview); } if (pills.fs) { updatePillWidget(pills.fs); } }
+        if (timers.flash) { clearTimeout(timers.flash); }
+        timers.flash = setTimeout(function () {
+          ui.flash = '';
+          if (ui.clean) { updatePillWidget(pills.clean); }
+          else { if (pills.preview) { updatePillWidget(pills.preview); } if (pills.fs) { updatePillWidget(pills.fs); } }
+        }, 900);
+      }
+
       /* ---- SUPABASE LIVE SYNC ---- */
       function sbBase() { return String(state.sbUrl || SB_DEFAULT_URL).replace(/\/+$/, ''); }
       function sbKey() { return String(state.sbKey || SB_DEFAULT_KEY).trim(); }
-      function rowSig(row) {
+      /* ZERO-BLINK: Exclude updated_at so idle polls touch ZERO DOM nodes */
+      function stateSig() {
         return [
-          row && row.updated_at ? String(row.updated_at) : '',
           state.playerName, state.rank, clampDiv(state.rank, state.division), state.rr, state.wins, state.losses, state.todayRR,
           state.showDiv ? 1 : 0, state.divBadge ? 1 : 0, state.showTodayRR ? 1 : 0,
           state.glowEnabled ? 1 : 0, state.glowIntensity, state.glowColor, state.glowBlink ? 1 : 0, state.glowBlinkSpeed,
@@ -355,7 +600,7 @@
         if (row.player_name != null) { state.playerName = String(row.player_name); }
         if (row.rank && RANK_TIER_MAP[String(row.rank).toUpperCase()]) { state.rank = String(row.rank).toUpperCase(); }
         state.division = clampDiv(state.rank, row.tier != null ? row.tier : state.division);
-        if (row.rr != null) { state.rr = Math.max(0, parseInt(row.rr, 10) || 0); }
+        if (row.rr != null) { state.rr = Math.max(0, parseInt(row.rr, 10) || 0); committedRR = state.rr; }
         if (row.wins != null) { state.wins = Math.max(0, parseInt(row.wins, 10) || 0); }
         if (row.losses != null) { state.losses = Math.max(0, parseInt(row.losses, 10) || 0); }
         if (row.today_rr != null) { state.todayRR = parseInt(row.today_rr, 10) || 0; }
@@ -381,11 +626,14 @@
         if (row.scale != null) { state.scale = Math.max(30, Math.min(400, parseInt(row.scale, 10) || 100)); }
 
         if (rotKey() !== prevRK) { setupRot(); }
+        var sig = stateSig();
+        if (sig === ui.lastAppliedSig) {
+          if (ui.clean) { renderDbg(); }
+          return;
+        }
+        ui.lastAppliedSig = sig;
         saveState();
-        var sig = rowSig(row);
-        if (ui.clean) {
-          if (sig !== ui.lastSig) { ui.lastSig = sig; renderClean(); } else { renderDbg(); }
-        } else { renderAll(); }
+        if (ui.clean) { renderClean(); } else { renderAll(); }
 
         if (allowFlash) {
           var nI = RANKS.indexOf(state.rank), oI = RANKS.indexOf(oR);
@@ -487,13 +735,13 @@
           })
           .then(function () {
             pushing = false; ui.syncing = false; renderSyncPill(); renderSyncCard();
-            if (pushQueued) { pushQueued = false; schedPush(250); }
+            if (pushQueued) { pushQueued = false; schedPush(150); }
           });
       }
       function schedPush(ms) {
         if (ui.clean || !state.autoPush || !sess || !sess.access_token) { return; }
         if (timers.push) { clearTimeout(timers.push); }
-        timers.push = setTimeout(function () { timers.push = null; sbPush(false); }, ms || 250);
+        timers.push = setTimeout(function () { timers.push = null; sbPush(false); }, ms || 150);
       }
       function sbSignIn(email, pw) {
         if (!email || !pw) { toast('Enter email & password'); return; }
@@ -516,145 +764,16 @@
           });
       }
 
-      /* ---- SVG & RANK ICONS ---- */
-      function shieldSvg(r, sz) {
-        var c = rCol(r), s = sEl('svg', { viewBox: '0 0 64 64', width: sz, height: sz });
-        s.setAttribute('class', 'rico-i');
-        s.appendChild(sEl('polygon', { points: '32,4 56,16 52,44 32,60 12,44 8,16', fill: '#131f2b', stroke: c, 'stroke-width': 4 }));
-        s.appendChild(sEl('polygon', { points: '32,20 41,32 32,44 23,32', fill: c }));
-        return s;
-      }
-      function rankIcon(r, d, sz, sm) {
-        var cd = clampDiv(r, d), w = el('span', 'rico-w');
-        w.style.width = sz + 'px'; w.style.height = sz + 'px';
-        var img = document.createElement('img'); img.className = 'rico-i'; img.alt = rLbl(r, cd); img.src = iconUrl(r, cd);
-        img.addEventListener('error', function () { if (img.parentNode) { img.parentNode.replaceChild(shieldSvg(r, sz), img); } });
-        w.appendChild(img);
-        if (state.divBadge && maxDiv(r) > 0 && ROMAN[String(cd)]) {
-          var b = el('span', sm ? 'dbadge sm' : 'dbadge', ROMAN[String(cd)]); b.style.borderColor = rCol(r); w.appendChild(b);
-        }
-        return w;
-      }
-      function crownSvg() { var s = sEl('svg', { viewBox: '0 0 24 24', width: 12, height: 12 }); s.appendChild(sEl('path', { d: 'M3 18L2 7l5.5 4L12 5l4.5 6L22 7l-1 11H3zm0 2h18v2H3v-2z', fill: '#facc15' })); return s; }
-      function socSvg(p, sz) {
-        var s = sEl('svg', { viewBox: '0 0 24 24', width: sz || 13, height: sz || 13 });
-        if (p === 'instagram') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 6, fill: '#e1306c' })); s.appendChild(sEl('circle', { cx: 12, cy: 12, r: 4.5, fill: 'none', stroke: '#fff', 'stroke-width': 2 })); }
-        else if (p === 'youtube') { s.appendChild(sEl('rect', { x: 2, y: 5, width: 20, height: 14, rx: 4, fill: '#ff0000' })); s.appendChild(sEl('polygon', { points: '10,9 16,12 10,15', fill: '#fff' })); }
-        else if (p === 'kick') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 4, fill: '#0b0e0f', stroke: '#53fc18', 'stroke-width': 1 })); s.appendChild(sEl('path', { d: 'M6 5h4v5h2V7h2V5h4v5h-2v4h2v5h-4v-2h-2v-3h-2v5H6V5z', fill: '#53fc18' })); }
-        else if (p === 'x') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 4, fill: '#000', stroke: '#475569', 'stroke-width': 1 })); s.appendChild(sEl('path', { d: 'M6.5 6l4.4 5.9L6.5 18h1.8l3.5-4.7L15.3 18h2.4l-4.6-6.2L17.4 6h-1.8l-3.3 4.4L9 6H6.5z', fill: '#fff' })); }
-        else if (p === 'discord') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 5, fill: '#5865f2' })); s.appendChild(sEl('path', { d: 'M8 10c1.3-1 2.6-1 4-1s2.7 0 4 1c1 1.8 1.2 4 .5 6-1.2.9-2.2 1.2-3 1l-.5-.8c-.6.1-1.4.1-2 0l-.5.8c-.8.2-1.8-.1-3-1-.7-2-.5-4.2.5-6z', fill: '#fff' })); }
-        else { s.appendChild(sEl('circle', { cx: 12, cy: 12, r: 8, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2 })); }
-        return s;
-      }
-
-      /* ---- OVERLAY PILL & AUTO-FIT SCALE ---- */
-      function curSocial() {
-        if (!state.socialShow || state.socialPlatform === 'none') { return null; }
-        var h = state.socialHandles[state.socialPlatform] ? String(state.socialHandles[state.socialPlatform]).trim() : '';
-        return h ? { p: state.socialPlatform, h: h } : null;
-      }
-      function buildPill() {
-        var cd = clampDiv(state.rank, state.division), rc = rCol(state.rank), gh = glowHex();
-        var gp = Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) / 100;
-        var out = el('div', 'ov-outer' + (state.glowEnabled && gp > 0 && state.glowBlink ? ' blink' : ''));
-        out.style.transform = 'scale(' + (Number(state.scale || 100) / 100) + ')';
-        if (state.glowBlink) { out.style.setProperty('--bdur', state.glowBlinkSpeed === 'slow' ? '3s' : (state.glowBlinkSpeed === 'fast' ? '0.9s' : '1.8s')); }
-        var aura = el('div', 'ov-aura');
-        if (state.glowEnabled && gp > 0) { aura.style.background = 'radial-gradient(circle,' + rgba(gh, 0.56 * gp) + ' 0%,' + rgba(gh, 0.1 * gp) + ' 60%,transparent 80%)'; aura.style.opacity = '1'; }
-        out.appendChild(aura);
-
-        var pill = el('div', 'ov-pill' + (ui.flash ? (' ' + ui.flash) : ''));
-        if (state.glowEnabled && gp > 0) {
-          pill.style.borderColor = rgba(gh, 0.5 + 0.5 * gp);
-          pill.style.boxShadow = '0 0 ' + Math.round(14 + 24 * gp) + 'px ' + rgba(gh, 0.5 * gp) + ',inset 0 0 ' + Math.round(8 + 10 * gp) + 'px ' + rgba(gh, 0.2 * gp) + ',0 10px 26px rgba(0,0,0,0.65)';
-        } else { pill.style.borderColor = 'rgba(255,255,255,0.16)'; pill.style.boxShadow = '0 10px 26px rgba(0,0,0,0.6)'; }
-
-        var main = el('div', 'ov-main');
-        var ic = rankIcon(state.rank, cd, 46, false);
-        if (state.glowEnabled && gp > 0) { ic.style.filter = 'drop-shadow(0 0 ' + Math.round(6 + 10 * gp) + 'px ' + rgba(gh, 0.7 * gp) + ')'; }
-        main.appendChild(ic);
-
-        var mid = el('div', 'ov-mid'), nr = el('div', 'row');
-        nr.style.gap = '5px'; nr.style.whiteSpace = 'nowrap';
-        var pl = el('span', 'font-d'); pl.style.display = 'inline-flex'; pl.style.alignItems = 'center'; pl.style.gap = '4px'; pl.style.fontSize = '13px'; pl.style.fontWeight = '700';
-        pl.appendChild(crownSvg()); pl.appendChild(el('span', '', (state.playerName || 'JAATOG').toUpperCase()));
-        nr.appendChild(pl);
-        var soc = curSocial();
-        if (soc && state.socialPos === 'inline') {
-          var sb = el('span', 'soc-b'); sb.appendChild(socSvg(soc.p, 12)); sb.appendChild(el('span', '', soc.h)); nr.appendChild(sb);
-        }
-        mid.appendChild(nr);
-
-        var rr = el('div', 'row'); rr.style.gap = '6px'; rr.style.whiteSpace = 'nowrap';
-        var rl = el('span', 'font-d', rLbl(state.rank, cd)); rl.style.color = rc; rl.style.fontSize = '16px'; rl.style.fontWeight = '700'; rl.style.lineHeight = '1';
-        var rrt = el('span', 'font-d', state.rr + ' RR'); rrt.style.fontSize = '12px'; rrt.style.fontWeight = '700';
-        rr.appendChild(rl); rr.appendChild(rrt); mid.appendChild(rr);
-
-        var tr = el('div', 'p-track'); tr.style.height = '6px';
-        var fl = el('div', 'p-fill');
-        var pct = uncapped(state.rank) ? Math.min(100, (state.rr % 100) || (state.rr > 0 ? 100 : 0)) : Math.min(100, Math.max(0, state.rr));
-        fl.style.width = pct + '%'; fl.style.backgroundColor = rc; tr.appendChild(fl); mid.appendChild(tr);
-        main.appendChild(mid);
-
-        var wl = el('div', 'ov-wl'), wln = el('div', 'font-d'); wln.style.fontSize = '12px'; wln.style.fontWeight = '700';
-        wln.appendChild(el('span', 'c-win', state.wins + 'W')); wln.appendChild(el('span', 'muted', ' · ')); wln.appendChild(el('span', 'c-loss', state.losses + 'L'));
-        wl.appendChild(wln);
-        wl.appendChild(state.showTodayRR ? el('div', clsTRR(state.todayRR), fmtTRR(state.todayRR)) : el('div', 'muted', 'TODAY'));
-        main.appendChild(wl); pill.appendChild(main);
-
-        if (soc && state.socialPos === 'bottom') {
-          var st = el('div', 'soc-s'); st.appendChild(socSvg(soc.p, 13)); st.appendChild(el('span', '', soc.h)); pill.appendChild(st);
-        }
-        out.appendChild(pill);
-        return out;
-      }
-      function applyAutoFitScale(wrap, cw, ch, cap) {
-        try {
-          if (!wrap || !cw || !ch) { return; }
-          wrap.style.transform = 'scale(1)';
-          var nw = wrap.offsetWidth || 300, nh = wrap.offsetHeight || 88;
-          var gp = (state.glowEnabled ? Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) : 0) / 100;
-          var pad = Math.round(28 + gp * 16);
-          var sf = Math.min(Math.max(40, cw - pad) / nw, Math.max(40, ch - pad) / nh);
-          sf = Math.max(0.3, Math.min(cap || 4.0, sf));
-          wrap.style.transform = 'scale(' + sf.toFixed(4) + ')';
-        } catch (e) {}
-      }
-      function syncScale() {
-        var c = ui.clean ? document.getElementById('cleanStage') : (ui.fs ? document.getElementById('fsOv') : els.stage);
-        if (!c) { return; }
-        var p = c.querySelector('.ov-outer'); if (!p) { return; }
-        if (state.autoScale) {
-          var cap = (ui.clean || ui.fs) ? 4.0 : Math.max(0.5, Number(state.scale || 100) / 100);
-          applyAutoFitScale(p, c.clientWidth || innerWidth, c.clientHeight || innerHeight, cap);
-        } else { p.style.transform = 'scale(' + (Number(state.scale || 100) / 100) + ')'; }
-      }
-      function schedScale() {
-        if (timers.raf && window.cancelAnimationFrame) { cancelAnimationFrame(timers.raf); }
-        if (window.requestAnimationFrame) { timers.raf = requestAnimationFrame(function () { timers.raf = null; syncScale(); }); }
-        else { syncScale(); }
-      }
-      function renderClean() {
-        var cs = document.getElementById('cleanStage'); if (!cs) { return; }
-        cs.classList.remove('hidden'); clr(cs); cs.appendChild(buildPill());
-        ui.lastSig = rowSig(null); schedScale(); renderDbg();
-      }
-      function flash(cls) {
-        ui.flash = cls;
-        if (ui.clean) { renderClean(); } else { renderPreview(); }
-        if (timers.flash) { clearTimeout(timers.flash); }
-        timers.flash = setTimeout(function () { ui.flash = ''; if (ui.clean) { renderClean(); } else { renderPreview(); } }, 900);
-      }
-
-      /* ---- MATCH ENGINE ---- */
-      function applyMatch(res) {
+      /* ---- CRITICAL FIX #2: AUTO W/L ON ANY RR CHANGE ---- */
+      function applyDelta(delta, forcedRes) {
         ensureToday();
-        var amt = Math.max(0, Math.abs(parseInt(state.rrDelta, 10) || 20));
-        var d = res === 'WIN' ? amt : (res === 'LOSS' ? -amt : 0);
-        if (res === 'WIN') { state.wins += 1; } else if (res === 'LOSS') { state.losses += 1; }
+        var d = parseInt(delta, 10) || 0;
+        var res = forcedRes || (d > 0 ? 'WIN' : (d < 0 ? 'LOSS' : 'DRAW'));
+        if (forcedRes === 'WIN' || (!forcedRes && state.autoWL && d > 0)) { state.wins += 1; }
+        else if (forcedRes === 'LOSS' || (!forcedRes && state.autoWL && d < 0)) { state.losses += 1; }
         state.todayRR = (parseInt(state.todayRR, 10) || 0) + d;
-        var oR = state.rank, oD = state.division, oL = rLbl(oR, oD), nRR = Number(state.rr || 0) + d;
 
+        var oR = state.rank, oD = state.division, oL = rLbl(oR, oD), nRR = Number(state.rr || 0) + d;
         if (state.rank === 'UNRANKED') { state.rr = Math.max(0, Math.min(100, nRR)); }
         else if (uncapped(state.rank)) {
           while (nRR < 0) {
@@ -679,6 +798,8 @@
           state.rr = nRR;
         }
         state.division = clampDiv(state.rank, state.division);
+        committedRR = state.rr;
+
         var pro = RANKS.indexOf(state.rank) > RANKS.indexOf(oR) || (state.rank === oR && state.division > oD);
         var dem = RANKS.indexOf(state.rank) < RANKS.indexOf(oR) || (state.rank === oR && state.division < oD);
         state.history.unshift({
@@ -687,16 +808,36 @@
           ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
         if (state.history.length > 50) { state.history.length = 50; }
-        saveState(); renderAll(); schedPush(250);
+        ui.lastAppliedSig = stateSig();
+        saveState(); renderAll(); schedPush(150);
         if (pro) { flash('f-promo'); } else if (dem) { flash('f-demo'); }
         toast(res + ' (' + (d >= 0 ? '+' : '') + d + ' RR)');
       }
-      function setRR(v, ms) {
+      function commitDirectRR(newVal) {
         ensureToday();
-        var prev = Number(state.rr || 0), n = parseInt(v, 10) || 0;
+        var n = parseInt(newVal, 10);
+        if (isNaN(n)) { n = committedRR; }
         n = uncapped(state.rank) ? Math.max(0, n) : Math.max(0, Math.min(100, n));
-        state.rr = n; state.todayRR = (parseInt(state.todayRR, 10) || 0) + (n - prev);
-        saveState(); renderHero(); renderPreview(); renderPicker(); schedPush(ms || 250);
+        var diff = n - Number(committedRR || 0);
+        state.rr = n;
+        committedRR = n;
+        if (diff !== 0) {
+          state.todayRR = (parseInt(state.todayRR, 10) || 0) + diff;
+          if (state.autoWL) {
+            if (diff > 0) { state.wins += 1; }
+            else if (diff < 0) { state.losses += 1; }
+          }
+          var rl = rLbl(state.rank, state.division);
+          state.history.unshift({
+            res: diff > 0 ? 'WIN' : 'LOSS', d: diff, rank: state.rank, div: state.division, rr: state.rr,
+            from: rl, to: rl, date: todayStr(),
+            ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          if (state.history.length > 50) { state.history.length = 50; }
+          toast((diff > 0 ? '+' : '') + diff + ' RR' + (state.autoWL ? (diff > 0 ? ' (+1W)' : ' (+1L)') : ''));
+        }
+        ui.lastAppliedSig = stateSig();
+        saveState(); renderAll(); schedPush(150);
       }
 
       /* ---- TIMERS ---- */
@@ -707,7 +848,12 @@
         timers.rot = setInterval(function () {
           var l = state.socialRotateList, i = l.indexOf(state.socialPlatform);
           state.socialPlatform = l[(i + 1) % l.length];
-          if (ui.clean) { renderClean(); } else { renderPreview(); renderSocial(); }
+          if (ui.clean) { updatePillWidget(pills.clean); }
+          else {
+            if (pills.preview) { updatePillWidget(pills.preview); }
+            if (pills.fs) { updatePillWidget(pills.fs); }
+            renderSocial();
+          }
         }, Math.max(2, parseInt(state.socialRotateSec, 10) || 6) * 1000);
       }
       function stopPoll() { if (timers.poll) { clearTimeout(timers.poll); timers.poll = null; } }
@@ -751,10 +897,28 @@
         var tr = el('div', 'p-track'), fl = el('div', 'p-fill');
         fl.style.width = (uncapped(state.rank) ? Math.min(100, (state.rr % 100) || (state.rr > 0 ? 100 : 0)) : Math.min(100, state.rr)) + '%';
         fl.style.backgroundColor = rc; tr.appendChild(fl); inf.appendChild(tr);
+
+        /* Compact manual W/L adjusters */
+        var wlr = el('div', 'row mt'); wlr.style.justifyContent = 'space-between';
+        var wg = el('div', 'row'); wg.style.gap = '4px';
+        wg.appendChild(el('span', 'lbl', 'W'));
+        var wm = el('button', 'chip sm-btn', '-'); wm.type = 'button'; wm.addEventListener('click', function () { state.wins = Math.max(0, state.wins - 1); saveState(); renderAll(); schedPush(150); });
+        var wp = el('button', 'chip sm-btn on-win', '+'); wp.type = 'button'; wp.addEventListener('click', function () { state.wins += 1; saveState(); renderAll(); schedPush(150); });
+        wg.appendChild(wm); wg.appendChild(wp);
+        var lg = el('div', 'row'); lg.style.gap = '4px';
+        lg.appendChild(el('span', 'lbl', 'L'));
+        var lm = el('button', 'chip sm-btn', '-'); lm.type = 'button'; lm.addEventListener('click', function () { state.losses = Math.max(0, state.losses - 1); saveState(); renderAll(); schedPush(150); });
+        var lp = el('button', 'chip sm-btn on', '+'); lp.type = 'button'; lp.addEventListener('click', function () { state.losses += 1; saveState(); renderAll(); schedPush(150); });
+        lg.appendChild(lm); lg.appendChild(lp);
+        wlr.appendChild(wg); wlr.appendChild(lg); inf.appendChild(wlr);
         els.hero.appendChild(inf);
       }
       function renderPreview() {
-        if (els.stage) { els.stage.className = 'stage bg-' + state.previewBg; clr(els.stage); els.stage.appendChild(buildPill()); }
+        if (els.stage) {
+          els.stage.className = 'stage bg-' + state.previewBg;
+          if (!pills.preview) { clr(els.stage); pills.preview = createPillWidget(els.stage); }
+          updatePillWidget(pills.preview);
+        }
         if (els.scVal) { els.scVal.textContent = state.autoScale ? ('Auto (Cap ' + state.scale + '%)') : (state.scale + '%'); }
         if (els.scSl) { els.scSl.value = String(state.scale); }
         if (els.asBtn) { els.asBtn.textContent = 'Auto-Fit Scale (StreamChamp): ' + (state.autoScale ? 'ON' : 'OFF'); els.asBtn.className = (state.autoScale ? 'btn-win' : 'chip') + ' wf mt'; }
@@ -769,18 +933,23 @@
         var fs = document.getElementById('fsOv');
         if (fs) {
           if (ui.fs && !ui.clean) {
-            fs.className = 'fs-ov bg-' + state.previewBg; clr(fs);
-            var bar = el('div', 'fs-bar');
-            var ex = el('button', 'btn-red', '← Exit'); ex.type = 'button';
-            ex.addEventListener('click', function () { ui.fs = false; document.body.classList.remove('fs-open'); stopPoll(); renderPreview(); });
-            bar.appendChild(ex);
-            ['grid', 'dark', 'chroma', 'transp'].forEach(function (bg) {
-              var b = el('button', 'chip' + (state.previewBg === bg ? ' on' : ''), bg.toUpperCase()); b.type = 'button';
-              b.addEventListener('click', function () { state.previewBg = bg; saveState(); renderPreview(); });
-              bar.appendChild(b);
-            });
-            fs.appendChild(bar); fs.appendChild(buildPill());
-          } else { fs.classList.add('hidden'); clr(fs); }
+            fs.className = 'fs-ov bg-' + state.previewBg;
+            if (!pills.fs) {
+              clr(fs);
+              var bar = el('div', 'fs-bar');
+              var ex = el('button', 'btn-red', '← Exit'); ex.type = 'button';
+              ex.addEventListener('click', function () { ui.fs = false; document.body.classList.remove('fs-open'); stopPoll(); pills.fs = null; renderPreview(); });
+              bar.appendChild(ex);
+              ['grid', 'dark', 'chroma', 'transp'].forEach(function (bg) {
+                var b = el('button', 'chip', bg.toUpperCase()); b.type = 'button';
+                b.addEventListener('click', function () { state.previewBg = bg; saveState(); renderPreview(); });
+                bar.appendChild(b);
+              });
+              fs.appendChild(bar);
+              pills.fs = createPillWidget(fs);
+            }
+            updatePillWidget(pills.fs);
+          } else { fs.classList.add('hidden'); if (pills.fs) { clr(fs); pills.fs = null; } }
         }
         schedScale();
       }
@@ -789,7 +958,7 @@
         clr(els.syncBody);
         var ok = !!(sess && sess.access_token);
         if (!ok) {
-          els.syncBody.appendChild(el('div', 'help mb', 'Ek baar sign in karo, phir har Win/Loss/Setting apne aap StreamChamp overlay par 2 sec mein update hogi.'));
+          els.syncBody.appendChild(el('div', 'help mb', 'Ek baar sign in karo, phir har Win/Loss/RR/Setting apne aap StreamChamp overlay par 2 sec mein bina blink hue update hogi.'));
           var em = el('input'); em.type = 'email'; em.placeholder = 'Supabase Email'; em.autocomplete = 'username';
           var pw = el('input', 'mt'); pw.type = 'password'; pw.placeholder = 'Password'; pw.autocomplete = 'current-password';
           var sb = el('button', 'btn-red wf mt', ui.syncing ? 'Signing In...' : 'Sign In & Enable Auto-Sync'); sb.type = 'button'; sb.disabled = ui.syncing;
@@ -828,6 +997,7 @@
         if (!els.togs) { return; }
         clr(els.togs);
         [
+          { t: 'Auto W/L on RR Change', v: state.autoWL, fn: function () { state.autoWL = !state.autoWL; } },
           { t: 'Show Division Number (1/2/3/4)', v: state.showDiv, fn: function () { state.showDiv = !state.showDiv; } },
           { t: 'Division Corner Badge (I–IV)', v: state.divBadge, fn: function () { state.divBadge = !state.divBadge; } },
           { t: 'Show Today RR (+/-)', v: state.showTodayRR, fn: function () { state.showTodayRR = !state.showTodayRR; } }
@@ -835,7 +1005,7 @@
           var box = el('div', 'tbox' + (idx ? ' mt' : ''));
           box.appendChild(el('div', 'f1', it.t));
           var b = el('button', 'tpill ' + (it.v ? 'btn-win' : 'chip'), it.v ? 'ON' : 'OFF'); b.type = 'button';
-          b.addEventListener('click', function () { it.fn(); saveState(); renderAll(); schedPush(250); });
+          b.addEventListener('click', function () { it.fn(); saveState(); renderAll(); schedPush(150); });
           box.appendChild(b); els.togs.appendChild(box);
         });
       }
@@ -848,7 +1018,7 @@
           if (on) { b.style.borderColor = rCol(r); }
           b.appendChild(rankIcon(r, maxDiv(r) ? (on ? state.division : 1) : 0, 24, true));
           var l = el('span', 'font-d', r.slice(0, 5)); l.style.fontSize = '8.5px'; b.appendChild(l);
-          b.addEventListener('click', function () { state.rank = r; state.division = clampDiv(r, state.division || 1); if (!uncapped(r) && state.rr > 100) { state.rr = 100; } saveState(); renderAll(); schedPush(250); });
+          b.addEventListener('click', function () { state.rank = r; state.division = clampDiv(r, state.division || 1); if (!uncapped(r) && state.rr > 100) { state.rr = 100; } committedRR = state.rr; saveState(); renderAll(); schedPush(150); });
           els.rGrid.appendChild(b);
         });
         clr(els.dGrid);
@@ -858,7 +1028,7 @@
           if (on) { b.style.borderColor = rCol(state.rank); }
           b.appendChild(rankIcon(state.rank, dis ? 0 : d, 22, true));
           var l = el('span', 'font-d', 'DIV ' + d); l.style.fontSize = '8.5px'; b.appendChild(l);
-          b.addEventListener('click', function () { if (dis) { return; } state.division = d; saveState(); renderAll(); schedPush(250); });
+          b.addEventListener('click', function () { if (dis) { return; } state.division = d; saveState(); renderAll(); schedPush(150); });
           els.dGrid.appendChild(b);
         });
         if (els.rrSl) { els.rrSl.max = uncapped(state.rank) ? '500' : '100'; els.rrSl.value = String(state.rr); }
@@ -870,29 +1040,29 @@
         if (!els.glow) { return; }
         clr(els.glow);
         var tb = el('button', (state.glowEnabled ? 'btn-red' : 'chip') + ' wf', 'Glow Effect: ' + (state.glowEnabled ? 'ON' : 'OFF')); tb.type = 'button';
-        tb.addEventListener('click', function () { state.glowEnabled = !state.glowEnabled; saveState(); renderGlow(); renderPreview(); schedPush(250); });
+        tb.addEventListener('click', function () { state.glowEnabled = !state.glowEnabled; saveState(); renderGlow(); renderPreview(); schedPush(150); });
         els.glow.appendChild(tb);
         var r = el('div', 'row mt'); r.appendChild(el('span', 'lbl', 'Intensity'));
         var vl = el('span', 'font-d', state.glowIntensity + '%'); vl.style.marginLeft = 'auto'; vl.style.fontSize = '12px'; r.appendChild(vl);
         els.glow.appendChild(r);
         var sl = el('input'); sl.type = 'range'; sl.min = '0'; sl.max = '100'; sl.value = String(state.glowIntensity);
-        sl.addEventListener('input', function () { state.glowIntensity = parseInt(sl.value, 10) || 0; vl.textContent = state.glowIntensity + '%'; saveState(); renderPreview(); schedPush(250); });
+        sl.addEventListener('input', function () { state.glowIntensity = parseInt(sl.value, 10) || 0; vl.textContent = state.glowIntensity + '%'; saveState(); renderPreview(); schedPush(350); });
         els.glow.appendChild(sl);
         var cg = el('div', 'g5 mt');
         GCOLS.forEach(function (gc) {
           var on = state.glowColor === gc.id, b = el('button', 'chip' + (on ? ' on' : ''), gc.l); b.type = 'button'; b.style.fontSize = '10px';
           if (on) { b.style.borderColor = gc.h || rCol(state.rank); }
-          b.addEventListener('click', function () { state.glowColor = gc.id; saveState(); renderGlow(); renderPreview(); schedPush(250); });
+          b.addEventListener('click', function () { state.glowColor = gc.id; saveState(); renderGlow(); renderPreview(); schedPush(150); });
           cg.appendChild(b);
         });
         els.glow.appendChild(cg);
-        var bk = el('button', (state.glowBlink ? 'btn-win' : 'chip') + ' wf mt', 'Glow Blink / Pulse: ' + (state.glowBlink ? 'ON' : 'OFF')); bk.type = 'button';
-        bk.addEventListener('click', function () { state.glowBlink = !state.glowBlink; saveState(); renderGlow(); renderPreview(); schedPush(250); });
+        var bk = el('button', (state.glowBlink ? 'btn-win' : 'chip') + ' wf mt', 'Glow Halo Pulse: ' + (state.glowBlink ? 'ON' : 'OFF')); bk.type = 'button';
+        bk.addEventListener('click', function () { state.glowBlink = !state.glowBlink; saveState(); renderGlow(); renderPreview(); schedPush(150); });
         els.glow.appendChild(bk);
         var sp = el('div', 'g3 mt');
         [{ id: 'slow', l: 'Slow (3s)' }, { id: 'normal', l: 'Normal (1.8s)' }, { id: 'fast', l: 'Fast (0.9s)' }].forEach(function (s) {
           var b = el('button', 'chip' + (state.glowBlinkSpeed === s.id ? ' on' : ''), s.l); b.type = 'button'; b.style.fontSize = '10px'; b.disabled = !state.glowBlink;
-          b.addEventListener('click', function () { state.glowBlinkSpeed = s.id; saveState(); renderGlow(); renderPreview(); schedPush(250); });
+          b.addEventListener('click', function () { state.glowBlinkSpeed = s.id; saveState(); renderGlow(); renderPreview(); schedPush(150); });
           sp.appendChild(b);
         });
         els.glow.appendChild(sp);
@@ -902,34 +1072,34 @@
         clr(els.soc);
         var on = state.socialShow && state.socialPlatform !== 'none';
         var st = el('button', (on ? 'btn-win' : 'chip') + ' wf', 'Show Social Badge: ' + (on ? 'ON' : 'OFF')); st.type = 'button';
-        st.addEventListener('click', function () { state.socialShow = !on; if (state.socialShow && state.socialPlatform === 'none') { state.socialPlatform = state.socialRotateList[0] || 'youtube'; } saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(250); });
+        st.addEventListener('click', function () { state.socialShow = !on; if (state.socialShow && state.socialPlatform === 'none') { state.socialPlatform = state.socialRotateList[0] || 'youtube'; } saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
         els.soc.appendChild(st);
         var pg = el('div', 'g3 mt');
         SOCIALS.forEach(function (p) {
           var b = el('button', 'chip' + (on && state.socialPlatform === p.id ? ' on' : '')); b.type = 'button';
           b.appendChild(socSvg(p.id, 13)); b.appendChild(el('span', '', p.l));
-          b.addEventListener('click', function () { state.socialShow = true; state.socialPlatform = p.id; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(250); });
+          b.addEventListener('click', function () { state.socialShow = true; state.socialPlatform = p.id; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
           pg.appendChild(b);
         });
         var nb = el('button', 'chip' + (!on ? ' on' : ''), 'None'); nb.type = 'button';
-        nb.addEventListener('click', function () { state.socialShow = false; state.socialPlatform = 'none'; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(250); });
+        nb.addEventListener('click', function () { state.socialShow = false; state.socialPlatform = 'none'; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
         pg.appendChild(nb); els.soc.appendChild(pg);
 
         var pr = el('div', 'g2 mt');
         ['inline', 'bottom'].forEach(function (pos) {
           var b = el('button', 'chip' + (state.socialPos === pos ? ' on' : ''), pos === 'inline' ? 'Inline' : 'Bottom Strip'); b.type = 'button';
-          b.addEventListener('click', function () { state.socialPos = pos; saveState(); renderSocial(); renderPreview(); schedPush(250); });
+          b.addEventListener('click', function () { state.socialPos = pos; saveState(); renderSocial(); renderPreview(); schedPush(150); });
           pr.appendChild(b);
         });
         els.soc.appendChild(pr);
 
         var rb = el('button', 'chip wf mt' + (state.socialAutoRotate ? ' on-win' : ''), 'Auto-Rotate: ' + (state.socialAutoRotate ? 'ON' : 'OFF')); rb.type = 'button';
-        rb.addEventListener('click', function () { state.socialAutoRotate = !state.socialAutoRotate; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(250); });
+        rb.addEventListener('click', function () { state.socialAutoRotate = !state.socialAutoRotate; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
         els.soc.appendChild(rb);
         var sr = el('div', 'g4 mt');
         [4, 6, 8, 10].forEach(function (sec) {
           var b = el('button', 'chip' + (state.socialRotateSec === sec ? ' on' : ''), sec + 's'); b.type = 'button';
-          b.addEventListener('click', function () { state.socialRotateSec = sec; saveState(); setupRot(); renderSocial(); schedPush(250); });
+          b.addEventListener('click', function () { state.socialRotateSec = sec; saveState(); setupRot(); renderSocial(); schedPush(150); });
           sr.appendChild(b);
         });
         els.soc.appendChild(sr);
@@ -940,7 +1110,7 @@
         rst.addEventListener('click', function () {
           SOCIALS.forEach(function (p) { state.socialHandles[p.id] = p.d; });
           state.socialRotateList = ['youtube', 'instagram', 'kick'];
-          saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(250); toast('Handles reset');
+          saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); toast('Handles reset');
         });
         hr.appendChild(rst); els.soc.appendChild(hr);
 
@@ -957,7 +1127,7 @@
             var idx = state.socialRotateList.indexOf(p.id);
             if (idx !== -1) { if (state.socialRotateList.length <= 1) { toast('Keep at least 1'); return; } state.socialRotateList.splice(idx, 1); }
             else { state.socialRotateList.push(p.id); }
-            saveState(); setupRot(); renderSocial(); schedPush(250);
+            saveState(); setupRot(); renderSocial(); schedPush(150);
           });
           row.appendChild(rbt); els.soc.appendChild(row);
         });
@@ -976,6 +1146,24 @@
           var l = el('div', 'lbl', k.l); l.style.margin = '2px 0 0'; b.appendChild(v); b.appendChild(l); els.kpis.appendChild(b);
         });
 
+        /* Inline SVG RR Chart */
+        if (els.chart) {
+          clr(els.chart);
+          var pts = state.history.slice(0, 12).reverse();
+          if (pts.length >= 2) {
+            var W = 300, H = 64, P = 8, minV = 0, maxV = 100;
+            pts.forEach(function (p) { if (p.rr > maxV) { maxV = p.rr; } });
+            var svg = sEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: '64' });
+            var coords = pts.map(function (p, i) {
+              var x = P + (i / (pts.length - 1)) * (W - P * 2);
+              var y = H - P - ((p.rr - minV) / Math.max(1, maxV - minV)) * (H - P * 2);
+              return x.toFixed(1) + ',' + y.toFixed(1);
+            });
+            svg.appendChild(sEl('polyline', { points: coords.join(' '), fill: 'none', stroke: rCol(state.rank), 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+            els.chart.classList.remove('hidden'); els.chart.appendChild(svg);
+          } else { els.chart.classList.add('hidden'); }
+        }
+
         clr(els.hList);
         if (ui.deleted) {
           var ub = el('div', 'tbox mb'); ub.appendChild(el('span', '', 'Deleted ' + ui.deleted.it.res));
@@ -983,7 +1171,7 @@
           u.addEventListener('click', function () {
             state.history.splice(ui.deleted.idx, 0, ui.deleted.it);
             if (ui.deleted.it.date === todayStr()) { state.todayRR += Number(ui.deleted.it.d || 0); }
-            ui.deleted = null; saveState(); renderAll(); schedPush(250);
+            ui.deleted = null; saveState(); renderAll(); schedPush(150);
           });
           ub.appendChild(u); els.hList.appendChild(ub);
         }
@@ -1001,7 +1189,7 @@
           x.addEventListener('click', function () {
             ui.deleted = { it: it, idx: idx }; state.history.splice(idx, 1);
             if (it.date === todayStr()) { state.todayRR -= Number(it.d || 0); }
-            saveState(); renderAll(); schedPush(250);
+            saveState(); renderAll(); schedPush(150);
           });
           r.appendChild(x); els.hList.appendChild(r);
         });
@@ -1037,33 +1225,54 @@
         els.pIn.addEventListener('input', function () { state.playerName = els.pIn.value || 'JAATOG'; saveState(); renderHero(); renderPreview(); schedPush(350); });
         mc.appendChild(els.pIn);
 
-        mc.appendChild(el('label', 'lbl', 'RR Change Amount'));
-        var dr = el('div', 'row mb');
-        [20, 18].forEach(function (v, i) {
-          var b = el('button', 'chip', (i === 0 ? '+' : '-') + v); b.type = 'button';
-          b.addEventListener('click', function () { state.rrDelta = v; saveState(); renderPicker(); });
-          dr.appendChild(b);
+        mc.appendChild(el('label', 'lbl', 'Quick RR Delta (Auto +1W / +1L)'));
+        var qg = el('div', 'g6 mb');
+        [15, 20, 25, -15, -18, -20].forEach(function (v) {
+          var b = el('button', 'chip ' + (v > 0 ? 'on-win' : 'on'), (v > 0 ? '+' : '') + v); b.type = 'button'; b.style.padding = '4px 2px';
+          b.addEventListener('click', function () { applyDelta(v, null); });
+          qg.appendChild(b);
         });
+        mc.appendChild(qg);
+
+        mc.appendChild(el('label', 'lbl', 'Custom Match RR Amount'));
+        var dr = el('div', 'row mb');
         els.dIn = el('input', 'f1'); els.dIn.type = 'number';
         els.dIn.addEventListener('input', function () { var v = parseInt(els.dIn.value, 10); if (!isNaN(v)) { state.rrDelta = Math.abs(v); saveState(); } });
         dr.appendChild(els.dIn); mc.appendChild(dr);
 
         var ar = el('div', 'g3');
         [['+ WIN', 'btn-win', 'WIN'], ['- LOSS', 'btn-loss', 'LOSS'], ['DRAW', 'chip', 'DRAW']].forEach(function (x) {
-          var b = el('button', x[1], x[0]); b.type = 'button'; b.addEventListener('click', function () { applyMatch(x[2]); }); ar.appendChild(b);
+          var b = el('button', x[1], x[0]); b.type = 'button';
+          b.addEventListener('click', function () {
+            var amt = Math.max(0, Math.abs(parseInt(state.rrDelta, 10) || 20));
+            applyDelta(x[2] === 'WIN' ? amt : (x[2] === 'LOSS' ? -amt : 0), x[2]);
+          });
+          ar.appendChild(b);
         });
         mc.appendChild(ar); mc.appendChild(el('div', 'div'));
+
         mc.appendChild(el('label', 'lbl', 'Rank')); els.rGrid = el('div', 'g5'); mc.appendChild(els.rGrid);
         mc.appendChild(el('label', 'lbl mt', 'Division (1-4)')); els.dGrid = el('div', 'g4'); mc.appendChild(els.dGrid);
-        mc.appendChild(el('label', 'lbl mt', 'RR'));
+
+        mc.appendChild(el('label', 'lbl mt', 'RR Slider / Direct Input (Release or Apply = Auto W/L)'));
         var rrr = el('div', 'row');
         els.rrSl = el('input', 'f1'); els.rrSl.type = 'range'; els.rrSl.min = '0';
-        els.rrSl.addEventListener('input', function () { setRR(els.rrSl.value, 250); });
-        els.rrIn = el('input'); els.rrIn.type = 'number'; els.rrIn.style.width = '72px';
-        els.rrIn.addEventListener('change', function () { setRR(els.rrIn.value, 250); });
-        rrr.appendChild(els.rrSl); rrr.appendChild(els.rrIn); mc.appendChild(rrr);
+        /* Live preview while dragging, commit W/L only on finger lift (change) */
+        els.rrSl.addEventListener('input', function () {
+          state.rr = parseInt(els.rrSl.value, 10) || 0;
+          if (els.rrIn) { els.rrIn.value = String(state.rr); }
+          renderHero(); renderPreview();
+        });
+        els.rrSl.addEventListener('change', function () { commitDirectRR(els.rrSl.value); });
+        els.rrIn = el('input'); els.rrIn.type = 'number'; els.rrIn.style.width = '68px';
+        els.rrIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { commitDirectRR(els.rrIn.value); els.rrIn.blur(); } });
+        els.rrIn.addEventListener('change', function () { commitDirectRR(els.rrIn.value); });
+        var apRR = el('button', 'chip on', 'Apply'); apRR.type = 'button';
+        apRR.addEventListener('click', function () { commitDirectRR(els.rrIn.value); });
+        rrr.appendChild(els.rrSl); rrr.appendChild(els.rrIn); rrr.appendChild(apRR); mc.appendChild(rrr);
+
         var rt = el('button', 'chip wf mt', 'Reset Today W/L/RR'); rt.type = 'button';
-        rt.addEventListener('click', function () { state.wins = 0; state.losses = 0; state.todayRR = 0; state.todayDate = todayStr(); saveState(); renderAll(); schedPush(250); toast('Today reset'); });
+        rt.addEventListener('click', function () { state.wins = 0; state.losses = 0; state.todayRR = 0; state.todayDate = todayStr(); saveState(); renderAll(); schedPush(150); toast('Today reset'); });
         mc.appendChild(rt); app.appendChild(mc);
 
         var pc = card('Live Overlay Preview');
@@ -1073,10 +1282,10 @@
         els.scVal = el('span', 'font-d'); els.scVal.style.marginLeft = 'auto'; els.scVal.style.fontSize = '12px'; sr.appendChild(els.scVal);
         pc.appendChild(sr);
         els.scSl = el('input'); els.scSl.type = 'range'; els.scSl.min = '60'; els.scSl.max = '140';
-        els.scSl.addEventListener('input', function () { state.scale = parseInt(els.scSl.value, 10) || 100; saveState(); renderPreview(); schedPush(250); });
+        els.scSl.addEventListener('input', function () { state.scale = parseInt(els.scSl.value, 10) || 100; saveState(); renderPreview(); schedPush(350); });
         pc.appendChild(els.scSl);
         els.asBtn = el('button', 'btn-win wf mt'); els.asBtn.type = 'button';
-        els.asBtn.addEventListener('click', function () { state.autoScale = !state.autoScale; saveState(); renderPreview(); schedPush(250); });
+        els.asBtn.addEventListener('click', function () { state.autoScale = !state.autoScale; saveState(); renderPreview(); schedPush(150); });
         pc.appendChild(els.asBtn);
         var flr = el('div', 'g2 mt');
         var fp = el('button', 'chip on-win', 'Test Promo Flash'); fp.type = 'button'; fp.addEventListener('click', function () { flash('f-promo'); });
@@ -1094,13 +1303,16 @@
         var db = el('button', 'chip wf mt', 'Open Debug Overlay (&debug=1)'); db.type = 'button';
         db.addEventListener('click', function () { try { window.open(permUrl() + '&debug=1', '_blank', 'noopener'); } catch (e) { copyText(permUrl() + '&debug=1'); } });
         uc.appendChild(db);
-        uc.appendChild(el('div', 'help mt', 'StreamChamp mein ye fixed link ek baar lagao — har 2 sec mein auto-update hoga.'));
+        uc.appendChild(el('div', 'help mt', 'StreamChamp mein ye fixed link ek baar lagao — har 2 sec mein bina blink kiye auto-update hoga.'));
         app.appendChild(uc);
 
-        var tc = card('Display Toggles'); els.togs = el('div'); tc.appendChild(els.togs); app.appendChild(tc);
-        var gc = card('Glow Controls & Blink'); els.glow = el('div'); gc.appendChild(els.glow); app.appendChild(gc);
+        var tc = card('Display & Auto W/L Toggles'); els.togs = el('div'); tc.appendChild(els.togs); app.appendChild(tc);
+        var gc = card('Glow Controls & Halo Pulse'); els.glow = el('div'); gc.appendChild(els.glow); app.appendChild(gc);
         var socC = card('Social Badge & Per-Platform Handles'); els.soc = el('div'); socC.appendChild(els.soc); app.appendChild(socC);
-        var stc = card('Stats & Match History'); els.kpis = el('div', 'g3 mb'); stc.appendChild(els.kpis); els.hList = el('div', 'hlist'); stc.appendChild(els.hList); app.appendChild(stc);
+        var stc = card('Stats, RR Chart & Match History');
+        els.kpis = el('div', 'g3 mb'); stc.appendChild(els.kpis);
+        els.chart = el('div', 'chart-box hidden'); stc.appendChild(els.chart);
+        els.hList = el('div', 'hlist'); stc.appendChild(els.hList); app.appendChild(stc);
       }
 
       /* ---- BOOT ---- */
@@ -1114,6 +1326,9 @@
           window.addEventListener('error', function (e) { showErr(e && e.message ? e.message : 'Script error'); });
           window.addEventListener('unhandledrejection', function (e) { showErr(e && e.reason ? (e.reason.message || e.reason) : 'Rejection'); });
           window.addEventListener('resize', schedScale);
+          window.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && ui.fs) { ui.fs = false; document.body.classList.remove('fs-open'); stopPoll(); pills.fs = null; renderPreview(); }
+          });
           try {
             if (typeof ResizeObserver !== 'undefined') {
               ro = new ResizeObserver(schedScale);
@@ -1126,6 +1341,7 @@
             document.documentElement.classList.add('clean-mode');
             document.body.classList.add('clean-mode');
             document.getElementById('app').classList.add('hidden');
+            ui.lastAppliedSig = stateSig();
             renderClean(); setupRot();
             var kick = function () { sbPull(true, nextPoll); };
             document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { kick(); } });
@@ -1137,6 +1353,7 @@
 
           buildDashboard();
           if (ro && els.stage) { try { ro.observe(els.stage); } catch (e) {} }
+          ui.lastAppliedSig = stateSig();
           renderAll(); setupRot();
           sbPull(false);
         } catch (err) {
