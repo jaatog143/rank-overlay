@@ -6,1363 +6,1585 @@
   <title>JAATOG Valorant Mobile Rank Tracker &amp; StreamChamp Overlay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f1923;
-      --card: #16222e;
-      --border: #243647;
-      --border2: #344c63;
-      --text: #f8fafc;
+      --bg: #0b1118;
+      --card: #111b26;
+      --card2: #162332;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #ff4655;
-      --win: #10b981;
-      --win2: #34d399;
-      --loss: #fb7185;
+      --red: #ff4655;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
     }
-    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; min-height: 100%;
       background: var(--bg); color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 14px; line-height: 1.35; overflow-x: hidden;
+      font-size: 14px; line-height: 1.4; overflow-x: hidden;
     }
     html.clean-mode, body.clean-mode {
-      background: transparent !important; background-color: transparent !important; overflow: hidden !important;
+      background: transparent !important;
+      overflow: hidden !important;
+      width: 100vw; height: 100vh;
     }
-    body.fs-open { overflow: hidden; }
-    .font-d { font-family: 'Chakra Petch', -apple-system, sans-serif; letter-spacing: 0.03em; }
-    button, input { font-family: inherit; touch-action: manipulation; }
+    .font-d { font-family: 'Chakra Petch', 'Inter', sans-serif; letter-spacing: 0.03em; }
+    .hidden { display: none !important; }
     button {
-      cursor: pointer; min-height: 38px; padding: 7px 10px; border-radius: 10px;
-      border: 1px solid var(--border2); background: #1c2c3d; color: var(--text);
-      font-size: 12px; font-weight: 600; transition: transform 0.1s ease, border-color 0.15s ease;
+      font-family: inherit; cursor: pointer; touch-action: manipulation;
+      border: 1px solid var(--border); background: var(--card2); color: var(--text);
+      border-radius: 10px; padding: 9px 12px; font-weight: 600; font-size: 12.5px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
     button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
-    input[type="text"], input[type="number"], input[type="url"], input[type="email"], input[type="password"] {
-      width: 100%; min-height: 38px; padding: 7px 10px; border-radius: 10px;
-      border: 1px solid var(--border2); background: #0c141d; color: var(--text); font-size: 13px; outline: none;
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
+      width: 100%; background: #0c141d; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none;
     }
-    input:focus { border-color: var(--accent); }
-    input[type="range"] { width: 100%; height: 26px; accent-color: var(--accent); cursor: pointer; }
-    .shell { max-width: 480px; margin: 0 auto; padding: 10px 10px 56px; display: flex; flex-direction: column; gap: 10px; }
+    input:focus { border-color: var(--red); }
+    input[type="range"] { width: 100%; accent-color: var(--red); height: 6px; cursor: pointer; }
+
+    /* Layout */
+    #app { max-width: 520px; margin: 0 auto; padding: 12px 12px 48px; display: flex; flex-direction: column; gap: 12px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; box-shadow: 0 8px 22px rgba(0,0,0,0.38);
+      background: linear-gradient(180deg, rgba(22,35,50,0.92), rgba(15,24,35,0.96));
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    .card-h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-family: 'Chakra Petch', sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #e2e8f0; }
-    .bar { width: 3px; height: 13px; border-radius: 9px; background: var(--accent); display: inline-block; flex-shrink: 0; }
-    .top-bar {
-      position: sticky; top: 6px; z-index: 40; display: flex; align-items: center; justify-content: space-between;
-      gap: 6px; padding: 8px 10px; border-radius: 13px; background: rgba(22,34,46,0.96);
-      border: 1px solid var(--border2); backdrop-filter: blur(10px);
+    .ctitle {
+      font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: #cbd5e1;
+      display: flex; align-items: center; gap: 8px; margin: 0 0 12px;
     }
-    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
-    .diamond { width: 9px; height: 9px; background: var(--accent); border-radius: 2px; transform: rotate(45deg); box-shadow: 0 0 10px rgba(255,70,85,0.8); flex-shrink: 0; }
-    .sync-pill {
-      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 99px;
-      font-family: 'Chakra Petch', sans-serif; font-size: 9.5px; font-weight: 700;
-      border: 1px solid var(--border2); background: #0c141d; color: var(--muted); white-space: nowrap;
-    }
-    .sync-pill.on { border-color: rgba(16,185,129,0.7); background: rgba(16,185,129,0.16); color: var(--win2); }
-    .sync-pill.busy { border-color: rgba(250,204,21,0.75); background: rgba(250,204,21,0.15); color: #facc15; }
-    .sync-pill.err { border-color: rgba(255,70,85,0.7); background: rgba(255,70,85,0.16); color: #fda4af; }
-    .dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; display: inline-block; }
-    .btn-red { background: linear-gradient(135deg, #ff4655, #d92d3e); border-color: rgba(255,130,140,0.55); color: #fff; }
-    .btn-win { background: linear-gradient(135deg, #10b981, #059669); border-color: rgba(52,211,153,0.55); color: #fff; }
-    .btn-loss { background: linear-gradient(135deg, #f43f5e, #e11d48); border-color: rgba(251,113,133,0.55); color: #fff; }
-    .chip { min-height: 36px; padding: 5px 8px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: #0e1722; border: 1px solid var(--border2); color: var(--muted); }
-    .chip.on { color: #fff; background: rgba(255,70,85,0.22); border-color: var(--accent); }
-    .chip.on-win { color: #fff; background: rgba(16,185,129,0.22); border-color: var(--win); }
-    .chip.sm-btn { min-height: 28px; min-width: 28px; padding: 2px 7px; font-size: 12px; font-weight: 700; }
-    .row { display: flex; align-items: center; gap: 7px; }
-    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .ctitle::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--red); }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-sb { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .g5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-    .g6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-    .mt { margin-top: 8px; } .mb { margin-bottom: 8px; } .f1 { flex: 1; min-width: 0; } .wf { width: 100%; }
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); } .c-win { color: var(--win2); } .c-loss { color: var(--loss); }
-    .lbl { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
-    .help { font-size: 11px; color: var(--muted); line-height: 1.35; }
-    .div { height: 1px; background: var(--border); margin: 10px 0; }
-    .err-box { background: #7f1d1d; border: 1px solid #f87171; color: #fef2f2; border-radius: 12px; padding: 9px 11px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; word-break: break-word; }
+    .g5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .g6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .mt { margin-top: 10px; } .mb { margin-bottom: 10px; } .sm { font-size: 11.5px; color: var(--muted); }
 
-    /* Hero & Icons */
-    .hero { display: flex; align-items: center; gap: 12px; }
-    .hero-rank { font-family: 'Chakra Petch', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.05; margin: 3px 0 5px; text-transform: uppercase; }
-    .trr { font-family: 'Chakra Petch', sans-serif; font-size: 11px; font-weight: 700; margin-top: 2px; }
-    .trr.pos { color: var(--win2); } .trr.neg { color: var(--accent); } .trr.zero { color: var(--muted); }
-    .p-track { width: 100%; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.09); overflow: hidden; }
-    .p-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease, background-color 0.2s ease; }
-    .rico-w { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .rico-i { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .dbadge {
-      position: absolute; right: -3px; bottom: -3px; min-width: 17px; height: 14px; padding: 0 3px;
-      border-radius: 4px; background: rgba(15,25,35,0.96); border: 1.5px solid #c088fc; color: #f8fafc;
-      font-family: 'Chakra Petch', sans-serif; font-size: 8.5px; font-weight: 700; line-height: 11px; text-align: center; pointer-events: none;
+    /* Buttons & Chips */
+    .btn-red { background: linear-gradient(135deg, #ff4655, #d93644); border-color: rgba(255,70,85,0.7); color: #fff; }
+    .btn-win { background: linear-gradient(135deg, #10b981, #059669); border-color: rgba(16,185,129,0.7); color: #fff; }
+    .btn-loss { background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: rgba(239,68,68,0.7); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); border-color: rgba(251,191,36,0.7); color: #fff; }
+    .chip { padding: 7px 10px; font-size: 11.5px; border-radius: 9px; text-align: center; }
+    .chip.on { background: rgba(255,70,85,0.18); border-color: var(--red); color: #fff; }
+    .chip.on-win { background: rgba(16,185,129,0.2); border-color: var(--green); color: #ecfdf5; }
+    .pbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 4px; border-radius: 10px; }
+    .pbtn.on { background: rgba(255,255,255,0.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
+    .mini-btn { padding: 3px 8px; font-size: 11px; border-radius: 7px; min-width: 26px; }
+
+    /* Top Header */
+    .hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: rgba(17,27,38,0.95); border: 1px solid var(--border);
+      border-radius: 14px; position: sticky; top: 8px; z-index: 20; backdrop-filter: blur(10px);
     }
-    .dbadge.sm { min-width: 12px; height: 10px; font-size: 7px; line-height: 8px; right: -2px; bottom: -2px; border-width: 1px; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 99px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+      background: rgba(148,163,184,0.15); border: 1px solid rgba(148,163,184,0.3); color: #cbd5e1;
+    }
+    .sync-pill.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.5); color: #34d399; }
+    .sync-pill.busy { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+    .sync-pill.err { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.5); color: #f87171; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-    /* Overlay Preview & Zero-Blink Persistent Pill */
-    .stage { border-radius: 13px; border: 1px solid var(--border2); padding: 34px 12px; min-height: 156px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; margin: 8px 0; }
-    .bg-dark { background: radial-gradient(circle, #1e2d3d 0%, #091017 100%); }
-    .bg-grid { background-color: #0d1620; background-image: linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px); background-size: 18px 18px; }
+    /* Preview & Stages */
+    .preview-stage {
+      width: 100%; min-height: 150px; border-radius: 14px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; padding: 14px;
+    }
+    .bg-grid { background-color: #0d1620; background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 18px 18px; }
+    .bg-dark { background: #070b10; }
     .bg-chroma { background: #00b140; }
-    .bg-transp { background-color: #1a2634; background-image: linear-gradient(45deg, #25364a 25%, transparent 25%), linear-gradient(-45deg, #25364a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #25364a 75%), linear-gradient(-45deg, transparent 75%, #25364a 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
-    .ov-outer { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: visible; transform-origin: center center; will-change: transform; }
-    .pill-halo { position: absolute; inset: -22px; border-radius: 34px; filter: blur(20px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-    @keyframes haloPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.28; transform: scale(0.95); } }
-    @keyframes promoFlash { 0% { transform: scale(1); } 30% { transform: scale(1.05); box-shadow: 0 0 28px rgba(52,211,153,0.95); } 100% { transform: scale(1); } }
-    @keyframes demoFlash { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); box-shadow: 0 0 28px rgba(255,70,85,0.95); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
-    /* ZERO-BLINK: Only animate the background halo, NEVER opacity/brightness on pill text or icon */
+    .bg-transp { background-image: conic-gradient(#1f2937 90deg, #111827 90deg 180deg, #1f2937 180deg 270deg, #111827 270deg); background-size: 16px 16px; }
+    #cleanStage {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent !important; overflow: hidden;
+    }
+    #fsModal {
+      position: fixed; inset: 0; z-index: 90; background: #070b10;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #fsClose { position: fixed; top: 14px; right: 14px; z-index: 95; }
+
+    /* Zero-Blink Pill Widget */
+    .ov-outer {
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
+      overflow: visible; transform-origin: center center; will-change: transform;
+    }
+    .pill-halo {
+      position: absolute; inset: -22px; border-radius: 34px; filter: blur(20px);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    @keyframes haloPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.26; transform: scale(0.95); } }
     .ov-outer.blink .pill-halo { animation: haloPulse var(--bdur, 1.8s) ease-in-out infinite; }
-    .ov-pill.f-promo { animation: promoFlash 0.85s ease !important; }
-    .ov-pill.f-demo { animation: demoFlash 0.75s ease !important; }
+
     .ov-pill {
       position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px;
-      min-width: 282px; max-width: 352px; padding: 10px 13px; border-radius: 15px;
-      background: rgba(15,25,35,0.94); border: 1.5px solid rgba(192,136,252,0.72); backdrop-filter: blur(12px);
+      padding: 10px 16px 10px 12px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15,25,35,0.95), rgba(19,31,43,0.94));
+      border: 1.5px solid rgba(255,255,255,0.16); color: #fff;
+      min-width: 315px; white-space: nowrap;
     }
-    .ov-main { display: flex; align-items: center; gap: 10px; }
-    .ov-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .ov-wl { border-left: 1px solid rgba(255,255,255,0.14); padding-left: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; }
-    .soc-b { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: rgba(15,25,35,0.94); border: 1px solid rgba(255,255,255,0.16); font-size: 10px; font-weight: 600; color: #f1f5f9; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .soc-s { display: flex; align-items: center; justify-content: center; gap: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 10px; font-weight: 600; color: #e2e8f0; }
+    .ov-main { display: flex; align-items: center; gap: 12px; }
+    .icon-wrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .icon-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .div-badge {
+      position: absolute; right: -3px; bottom: -2px; padding: 1px 5px; border-radius: 6px;
+      font-family: 'Chakra Petch', sans-serif; font-size: 9.5px; font-weight: 700;
+      background: #0b1118; border: 1px solid rgba(255,255,255,0.35); color: #f8fafc; line-height: 1.2;
+    }
+    .ov-mid { display: flex; flex-direction: column; gap: 3px; min-width: 150px; flex: 1; }
+    .ov-top-line { display: flex; align-items: center; gap: 7px; }
+    .ov-name { font-family: 'Chakra Petch', sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 4px; color: #f8fafc; }
+    .ov-rank-line { display: flex; align-items: baseline; gap: 7px; }
+    .ov-rank { font-family: 'Chakra Petch', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.05; }
+    .ov-rr { font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
+    .rr-track { width: 100%; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 2px; }
+    .rr-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+    .ov-right {
+      display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+      padding-left: 12px; border-left: 1px solid rgba(255,255,255,0.12); gap: 2px; min-width: 68px;
+    }
+    .ov-wl { font-family: 'Chakra Petch', sans-serif; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .ov-trr { font-family: 'Chakra Petch', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
+    .soc-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 99px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      font-size: 10.5px; font-weight: 600; color: #e2e8f0;
+    }
+    .soc-strip {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 11px; font-weight: 600; color: #e2e8f0;
+    }
 
-    /* Controls */
-    .tbox { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; border-radius: 11px; background: #0e1722; border: 1px solid var(--border); }
-    .tpill { min-width: 54px; min-height: 32px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
-    .pbtn { min-height: 54px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #0e1722; border: 1px solid var(--border2); color: var(--muted); border-radius: 11px; }
-    .pbtn.on { background: rgba(255,255,255,0.06); color: #fff; }
-    .hrow { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 10px; background: #0e1722; border: 1px solid var(--border2); }
-    .hplat { display: inline-flex; align-items: center; gap: 5px; min-width: 74px; font-size: 11px; font-weight: 700; color: #e2e8f0; flex-shrink: 0; }
-    .kpi { background: #0e1722; border: 1px solid var(--border); border-radius: 11px; padding: 8px 5px; text-align: center; }
-    .chart-box { background: #0e1722; border: 1px solid var(--border); border-radius: 11px; padding: 8px; margin-bottom: 8px; }
-    .hlist { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .hitem { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; background: #0e1722; border: 1px solid var(--border); }
-    .fs-ov { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .fs-bar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 6px 8px; border-radius: 13px; background: rgba(15,25,35,0.94); border: 1px solid rgba(255,255,255,0.18); }
-    .fs-bar button { min-height: 30px; padding: 3px 8px; font-size: 10px; }
-    .clean-stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: transparent; padding: 20px; overflow: visible; }
-    .dbg-pill { position: fixed; left: 8px; bottom: 8px; z-index: 115; padding: 4px 8px; border-radius: 99px; background: rgba(15,25,35,0.92); border: 1px solid rgba(52,211,153,0.6); color: #34d399; font-family: 'Chakra Petch', monospace; font-size: 10px; font-weight: 700; pointer-events: none; }
-    .dbg-pill.err { border-color: rgba(255,70,85,0.75); color: #fb7185; }
-    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 120; background: rgba(22,34,46,0.98); border: 1px solid rgba(255,255,255,0.22); color: #f8fafc; padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; pointer-events: none; }
+    /* Promo / Demo FX Layer */
+    @keyframes fxPromoCard {
+      0% { transform: scale(1); }
+      14% { transform: scale(1.055); border-color: #34d399; box-shadow: 0 0 34px rgba(16,185,129,0.95), 0 0 14px rgba(250,204,21,0.75); }
+      55% { transform: scale(1.02); border-color: #facc15; box-shadow: 0 0 24px rgba(16,185,129,0.75); }
+      100% { transform: scale(1); }
+    }
+    @keyframes fxDemoCard {
+      0%, 100% { transform: translateX(0); }
+      12% { transform: translateX(-6px); border-color: #ff4655; box-shadow: 0 0 34px rgba(255,70,85,0.95); }
+      24% { transform: translateX(6px); }
+      36% { transform: translateX(-4px); }
+      48% { transform: translateX(4px); }
+      60% { transform: translateX(0); border-color: #ff4655; box-shadow: 0 0 22px rgba(255,70,85,0.75); }
+    }
+    @keyframes fxSweep {
+      0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      18% { opacity: 0.95; } 75% { opacity: 0.9; }
+      100% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes fxTint { 0% { opacity: 0; } 15% { opacity: 0.55; } 45% { opacity: 0.28; } 100% { opacity: 0; } }
+    @keyframes fxBanner {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.75); }
+      14% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      24% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -62%) scale(0.94); }
+    }
+    .ov-pill.f-promo { animation: fxPromoCard 2.2s ease !important; }
+    .ov-pill.f-demo { animation: fxDemoCard 2.2s ease !important; }
+    .pill-fx-layer { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 6; }
+    .pill-fx-tint { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    .pill-fx-sweep { position: absolute; top: -20%; bottom: -20%; left: 0; width: 46%; opacity: 0; pointer-events: none; }
+    .pill-fx-banner {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      padding: 5px 14px; border-radius: 99px; font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      white-space: nowrap; opacity: 0; pointer-events: none;
+    }
+    .ov-pill.f-promo .pill-fx-tint { background: radial-gradient(circle, rgba(16,185,129,0.72) 0%, rgba(250,204,21,0.38) 65%, transparent 100%); animation: fxTint 2.2s ease forwards; }
+    .ov-pill.f-demo .pill-fx-tint { background: radial-gradient(circle, rgba(255,70,85,0.75) 0%, rgba(190,18,60,0.42) 65%, transparent 100%); animation: fxTint 2.2s ease forwards; }
+    .ov-pill.f-promo .pill-fx-sweep { background: linear-gradient(90deg, transparent, rgba(52,211,153,0.9), rgba(250,204,21,0.95), transparent); animation: fxSweep 1.25s ease-out forwards; }
+    .ov-pill.f-demo .pill-fx-sweep { background: linear-gradient(90deg, transparent, rgba(255,70,85,0.95), rgba(251,113,133,0.9), transparent); animation: fxSweep 1.25s ease-out forwards; }
+    .ov-pill.f-promo .pill-fx-banner { background: rgba(6,78,59,0.96); border: 1.5px solid #facc15; color: #ecfdf5; box-shadow: 0 0 18px rgba(16,185,129,0.95); animation: fxBanner 2.2s ease forwards; }
+    .ov-pill.f-demo .pill-fx-banner { background: rgba(127,29,29,0.96); border: 1.5px solid #ff4655; color: #fff1f2; box-shadow: 0 0 18px rgba(255,70,85,0.95); animation: fxBanner 2.2s ease forwards; }
+
+    /* Stats, History, Socials, Toast, Debug */
+    .kpi { background: #0c141d; border: 1px solid var(--border); border-radius: 11px; padding: 8px; text-align: center; }
+    .kpi-v { font-family: 'Chakra Petch', sans-serif; font-size: 16px; font-weight: 700; }
+    .kpi-l { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .chart-box { background: #0c141d; border: 1px solid var(--border); border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+    .hlist { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0c141d; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 12px; }
+    .srow { display: grid; grid-template-columns: 36px 1fr auto; gap: 6px; align-items: center; margin-bottom: 7px; }
+    .url-box { background: #0c141d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-family: monospace; font-size: 11px; color: #93c5fd; word-break: break-all; }
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 120;
+      background: rgba(15,25,35,0.96); border: 1px solid rgba(255,255,255,0.2); color: #fff;
+      padding: 9px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px;
+    }
+    #dbgPill {
+      position: fixed; left: 8px; bottom: 8px; z-index: 110;
+      background: rgba(11,17,24,0.88); border: 1px solid rgba(16,185,129,0.55); color: #34d399;
+      padding: 4px 9px; border-radius: 8px; font-family: monospace; font-size: 10.5px; pointer-events: none;
+    }
   </style>
+  <script>
+    (function () {
+      var q = window.location.search || '';
+      var isClean = q.indexOf('view=overlay') !== -1 && q.indexOf('clean=1') !== -1;
+      window.__APP_BOOTED__ = false;
+      function showDiag(msg) {
+        if (isClean) { return; }
+        try {
+          var id = 'bootDiagBox';
+          var b = document.getElementById(id);
+          if (!b) {
+            b = document.createElement('div');
+            b.id = id;
+            b.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#450a0a;border:2px solid #ef4444;color:#fecaca;border-radius:14px;padding:16px;font-family:monospace;font-size:12px;overflow:auto;';
+            (document.body || document.documentElement).appendChild(b);
+          }
+          b.textContent = 'BOOT DIAGNOSTIC ERROR: ' + String(msg || 'Unknown error');
+        } catch (e) {}
+      }
+      window.onerror = function (m, s, l, c) { showDiag(m + ' (line ' + l + ':' + c + ')'); };
+      setTimeout(function () {
+        if (!window.__APP_BOOTED__) { showDiag('Main script did not finish booting within 2s.'); }
+      }, 2000);
+    })();
+  </script>
 </head>
 <body>
-  <div id="errRoot" class="shell hidden" style="padding-bottom:0;"></div>
-  <div id="app" class="shell"></div>
-  <div id="fsOv" class="fs-ov bg-dark hidden"></div>
-  <div id="cleanStage" class="clean-stage hidden"></div>
-  <div id="dbgPill" class="dbg-pill hidden"></div>
-  <div id="toast" class="toast hidden"></div>
+  <div id="cleanStage" class="hidden"></div>
+  <div id="fsModal" class="hidden">
+    <button id="fsClose" type="button" class="btn-red">Close Overlay</button>
+    <div id="fsStage" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+  </div>
+  <div id="app" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+  <div id="dbgPill" class="hidden"></div>
 
   <script>
     (function () {
       'use strict';
+      try {
+        var SB_PROJECT_ID = 'vjncxunfjcpzljewahwb';
+        var SB_DEFAULT_URL = 'https://' + SB_PROJECT_ID + '.supabase.co';
+        var SB_DEFAULT_KEY = 'sb_publishable_jp9k3cIGzIxvBkiaVPueSQ_pG9fkUOn';
+        var SB_TABLE = 'rank_settings';
+        var SB_ROW_ID = 1;
+        var LS_STATE = 'jaatog_rank_state_v4';
+        var LS_SESS = 'jaatog_sb_session_v1';
+        var TIER_UUID = '03621f52-342b-cf4e-4f86-9350a49c6d04';
 
-      var STORAGE_KEY = 'jaatog_val_mobile_v11';
-      var SESSION_KEY = 'jaatog_sb_session_v1';
-      var SB_DEFAULT_URL = 'https://' + 'vjncxunfjcpzljewahwb' + '.supabase.co';
-      var SB_DEFAULT_KEY = 'sb_publishable_jp9k3cIGzIxvBkiaVPueSQ_pG9fkUOn';
-      var SB_TABLE = 'rank_settings';
-      var SB_ROW_ID = 1;
-      var CDN = 'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/';
+        var RANKS = ['UNRANKED', 'IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'ASCENDANT', 'IMMORTAL', 'RADIANT'];
+        var RANK_TIER_MAP = {
+          UNRANKED: [0, 0, 0, 0], IRON: [3, 4, 5, 5], BRONZE: [6, 7, 8, 8],
+          SILVER: [9, 10, 11, 11], GOLD: [12, 13, 14, 14], PLATINUM: [15, 16, 17, 17],
+          DIAMOND: [18, 19, 20, 20], ASCENDANT: [21, 22, 23, 23], IMMORTAL: [24, 25, 26, 26],
+          RADIANT: [27, 27, 27, 27]
+        };
+        var RANK_COLORS = {
+          UNRANKED: '#94a3b8', IRON: '#8c8c8c', BRONZE: '#b47b44', SILVER: '#cbd5e1',
+          GOLD: '#facc15', PLATINUM: '#22d3ee', DIAMOND: '#c084fc', ASCENDANT: '#34d399',
+          IMMORTAL: '#fb7185', RADIANT: '#fef08a'
+        };
+        var GLOW_COLORS = [
+          { id: 'rank', label: 'Rank', hex: null }, { id: 'red', label: 'Red', hex: '#ff4655' },
+          { id: 'cyan', label: 'Cyan', hex: '#22d3ee' }, { id: 'gold', label: 'Gold', hex: '#facc15' },
+          { id: 'purple', label: 'Purple', hex: '#c084fc' }
+        ];
+        var SOCIALS = [
+          { id: 'instagram', name: 'Instagram', color: '#e1306c', def: '@imjaatog' },
+          { id: 'youtube', name: 'YouTube', color: '#ff0000', def: '@imjaatog' },
+          { id: 'kick', name: 'Kick', color: '#53fc18', def: '@jaatog69' },
+          { id: 'x', name: 'X', color: '#e2e8f0', def: '@imjaatog' },
+          { id: 'discord', name: 'Discord', color: '#5865f2', def: 'discord.gg/6nfMCbA7eu' }
+        ];
+        var ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
-      var RANKS = ['UNRANKED', 'IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'ASCENDANT', 'IMMORTAL', 'RADIANT'];
-      var RCOL = { UNRANKED: '#64748b', IRON: '#8b95a5', BRONZE: '#c08457', SILVER: '#c8d3dc', GOLD: '#eab308', PLATINUM: '#22d3ee', DIAMOND: '#c088fc', ASCENDANT: '#34d399', IMMORTAL: '#fb7185', RADIANT: '#fde047' };
-      var RANK_TIER_MAP = {
-        UNRANKED: { '0': 0 }, IRON: { '1': 3, '2': 4, '3': 5, '4': 5 }, BRONZE: { '1': 6, '2': 7, '3': 8, '4': 8 },
-        SILVER: { '1': 9, '2': 10, '3': 11, '4': 11 }, GOLD: { '1': 12, '2': 13, '3': 14, '4': 14 },
-        PLATINUM: { '1': 15, '2': 16, '3': 17, '4': 17 }, DIAMOND: { '1': 18, '2': 19, '3': 20, '4': 20 },
-        ASCENDANT: { '1': 21, '2': 22, '3': 23, '4': 23 }, IMMORTAL: { '1': 24, '2': 25, '3': 26, '4': 26 }, RADIANT: { '0': 27 }
-      };
-      var ROMAN = { '1': 'I', '2': 'II', '3': 'III', '4': 'IV' };
-      var GCOLS = [{ id: 'rank', l: 'Rank', h: null }, { id: 'red', l: 'Red', h: '#ff4655' }, { id: 'cyan', l: 'Cyan', h: '#22d3ee' }, { id: 'gold', l: 'Gold', h: '#facc15' }, { id: 'purple', l: 'Purple', h: '#c084fc' }];
-      var SOCIALS = [
-        { id: 'instagram', l: 'Instagram', d: '@imjaatog' },
-        { id: 'youtube', l: 'YouTube', d: '@imjaatog' },
-        { id: 'kick', l: 'Kick', d: '@jaatog69' },
-        { id: 'x', l: 'X', d: '@imjaatog' },
-        { id: 'discord', l: 'Discord', d: 'discord.gg/6nfMCbA7eu' }
-      ];
+        function todayStr() {
+          var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+          return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+        }
+        function timeStr() {
+          var d = new Date(), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+          return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+        }
+        function maxDiv(r) { return (r === 'UNRANKED' || r === 'RADIANT') ? 0 : 4; }
+        function clampDiv(r, d) {
+          var mx = maxDiv(r); if (mx === 0) { return 0; }
+          var n = parseInt(d, 10); if (isNaN(n) || n < 1) { return 1; }
+          return n > mx ? mx : n;
+        }
+        function uncapped(r) { return r === 'IMMORTAL' || r === 'RADIANT'; }
+        function rCol(r) { return RANK_COLORS[r] || '#c084fc'; }
+        function rgba(hex, a) {
+          var h = String(hex || '#c084fc').replace('#', '');
+          if (h.length !== 6) { h = 'c084fc'; }
+          return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+        }
+        function getIconUrl(r, d) {
+          var arr = RANK_TIER_MAP[r] || RANK_TIER_MAP.UNRANKED;
+          var idx = maxDiv(r) === 0 ? 0 : (clampDiv(r, d) - 1);
+          var t = arr[idx];
+          return 'https://media.valorant-api.com/competitivetiers/' + TIER_UUID + '/' + t + '/largeicon.png';
+        }
+        function el(tag, cls, txt) {
+          var n = document.createElement(tag);
+          if (cls) { n.className = cls; }
+          if (txt !== undefined && txt !== null) { n.textContent = String(txt); }
+          return n;
+        }
+        function clr(node) { while (node && node.firstChild) { node.removeChild(node.firstChild); } }
+        function svgEl(tag, attrs) {
+          var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          if (attrs) {
+            for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) { n.setAttribute(k, String(attrs[k])); } }
+          }
+          return n;
+        }
+        function makeCrownSvg() {
+          var s = svgEl('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: '#facc15' });
+          s.appendChild(svgEl('path', { d: 'M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z' }));
+          return s;
+        }
+        function makeShieldSvg(r, size) {
+          var c = rCol(r), s = svgEl('svg', { width: size, height: size, viewBox: '0 0 48 48' });
+          s.appendChild(svgEl('polygon', { points: '24,3 42,11 39,31 24,45 9,31 6,11', fill: rgba(c, 0.22), stroke: c, 'stroke-width': 2.5 }));
+          s.appendChild(svgEl('polygon', { points: '24,11 34,17 32,29 24,37 16,29 14,17', fill: c, opacity: 0.85 }));
+          return s;
+        }
+        function makeSocialSvg(id, size) {
+          var sz = size || 13, s = svgEl('svg', { width: sz, height: sz, viewBox: '0 0 24 24' });
+          if (id === 'youtube') {
+            s.appendChild(svgEl('rect', { x: 2, y: 5, width: 20, height: 14, rx: 4, fill: '#ff0000' }));
+            s.appendChild(svgEl('polygon', { points: '10,9 16,12 10,15', fill: '#ffffff' }));
+          } else if (id === 'instagram') {
+            s.appendChild(svgEl('rect', { x: 3, y: 3, width: 18, height: 18, rx: 5, fill: 'none', stroke: '#e1306c', 'stroke-width': 2.2 }));
+            s.appendChild(svgEl('circle', { cx: 12, cy: 12, r: 4, fill: 'none', stroke: '#e1306c', 'stroke-width': 2.2 }));
+            s.appendChild(svgEl('circle', { cx: 17.5, cy: 6.5, r: 1.2, fill: '#e1306c' }));
+          } else if (id === 'kick') {
+            s.appendChild(svgEl('rect', { x: 3, y: 3, width: 18, height: 18, rx: 4, fill: '#53fc18' }));
+            s.appendChild(svgEl('path', { d: 'M8 7h3v4l3-4h3l-3.5 5L17 17h-3l-3-4v4H8V7z', fill: '#0b1118' }));
+          } else if (id === 'x') {
+            s.appendChild(svgEl('path', { d: 'M4 4l6.8 8.3L4 20h2.5l5.5-6.2L16.5 20H20l-7.1-8.7L19.4 4h-2.5l-5.1 5.8L7.5 4H4z', fill: '#f8fafc' }));
+          } else {
+            s.appendChild(svgEl('rect', { x: 2, y: 4, width: 20, height: 16, rx: 6, fill: '#5865f2' }));
+            s.appendChild(svgEl('circle', { cx: 9, cy: 12, r: 1.7, fill: '#fff' }));
+            s.appendChild(svgEl('circle', { cx: 15, cy: 12, r: 1.7, fill: '#fff' }));
+          }
+          return s;
+        }
 
-      var DEF = {
-        playerName: 'JAATOG', rank: 'DIAMOND', division: 4, rr: 65, wins: 0, losses: 0,
-        todayRR: 0, todayDate: '', rrDelta: 20, autoWL: true,
-        showDiv: true, divBadge: true, showTodayRR: true,
-        previewBg: 'grid', scale: 100, autoScale: true,
-        glowEnabled: true, glowIntensity: 70, glowColor: 'rank', glowBlink: false, glowBlinkSpeed: 'normal',
-        socialShow: true, socialPlatform: 'youtube', socialPos: 'inline', socialAutoRotate: false,
-        socialRotateSec: 6, socialRotateList: ['youtube', 'instagram', 'kick'],
-        socialHandles: { instagram: '@imjaatog', youtube: '@imjaatog', kick: '@jaatog69', x: '@imjaatog', discord: 'discord.gg/6nfMCbA7eu' },
-        history: [], autoPush: true, sbUrl: SB_DEFAULT_URL, sbKey: SB_DEFAULT_KEY
-      };
+        var DEF = {
+          playerName: 'JAATOG', rank: 'DIAMOND', division: 4, rr: 65,
+          wins: 0, losses: 0, todayRR: 0, todayDate: todayStr(),
+          showDiv: true, divBadge: true, showTodayRR: true,
+          autoWL: true, iconMode: 'png',
+          backdrop: 'grid', autoScale: true, scale: 100,
+          glowEnabled: true, glowIntensity: 70, glowColor: 'rank', glowBlink: false, glowBlinkSpeed: 'normal',
+          socialShow: true, socialPlatform: 'youtube', socialPos: 'inline',
+          socialAutoRotate: false, socialRotateSec: 6, socialRotateList: ['youtube', 'instagram', 'kick'],
+          socialHandles: { instagram: '@imjaatog', youtube: '@imjaatog', kick: '@jaatog69', x: '@imjaatog', discord: 'discord.gg/6nfMCbA7eu' },
+          lastFx: null, history: [], autoPush: true,
+          sbUrl: SB_DEFAULT_URL, sbKey: SB_DEFAULT_KEY
+        };
 
-      var state = JSON.parse(JSON.stringify(DEF));
-      var sess = null;
-      var committedRR = state.rr;
-      var ui = {
-        clean: false, debug: false, fs: false, advSb: false,
-        syncing: false, syncErr: false, syncMsg: 'Ready', lastSync: '',
-        pollSeq: 0, pollStatus: 'WAIT', pollTime: '', lastAppliedSig: '', lastRotKey: '',
-        flash: '', deleted: null
-      };
-      var els = {};
-      var pills = { preview: null, fs: null, clean: null };
-      var timers = { rot: null, poll: null, wd: null, push: null, toast: null, flash: null, raf: null };
-      var ro = null, pushing = false, pushQueued = false, pulling = false;
+        var state = JSON.parse(JSON.stringify(DEF));
+        var sess = null;
+        var committedRR = state.rr;
+        var ui = {
+          clean: false, debug: false, fs: false, advSb: false,
+          syncing: false, syncErr: false, syncMsg: 'Login to Sync', lastSync: '',
+          pollSeq: 0, pollStatus: 'WAIT', pollTime: '',
+          lastAppliedSig: '', lastRotKey: '', lastPlayedFxId: 0, fxInited: false,
+          confirmClear: false, confirmReset: false, deleted: null, iconBust: 0
+        };
+        var els = {};
+        var pills = { preview: null, fs: null, clean: null };
+        var timers = { rot: null, poll: null, wd: null, push: null, toast: null, clrC: null, rstC: null };
+        var ro = null, pushing = false, pushQueued = false, pulling = false;
 
-      /* ---- DOM & UTILS ---- */
-      function el(t, c, txt) { var n = document.createElement(t); if (c) { n.className = c; } if (txt !== undefined && txt !== null) { n.textContent = String(txt); } return n; }
-      function sEl(t, a) { var n = document.createElementNS('http://www.w3.org/2000/svg', t); if (a) { Object.keys(a).forEach(function (k) { n.setAttribute(k, String(a[k])); }); } return n; }
-      function clr(n) { while (n && n.firstChild) { n.removeChild(n.firstChild); } }
-      function showErr(m) {
-        try {
-          if (ui.clean) { return; }
-          var r = document.getElementById('errRoot'); if (!r) { return; }
-          clr(r); r.classList.remove('hidden');
-          var b = el('div', 'err-box'); b.appendChild(el('span', '', 'ERROR: ' + String(m)));
-          var x = el('button', 'chip', '×'); x.type = 'button'; x.style.minHeight = '28px';
-          x.addEventListener('click', function () { r.classList.add('hidden'); });
-          b.appendChild(x); r.appendChild(b);
-        } catch (e) {}
-      }
-      function toast(m) {
-        try {
-          if (ui.clean) { return; }
-          var t = document.getElementById('toast'); if (!t) { return; }
-          t.textContent = String(m); t.classList.remove('hidden');
-          if (timers.toast) { clearTimeout(timers.toast); }
-          timers.toast = setTimeout(function () { t.classList.add('hidden'); }, 2200);
-        } catch (e) {}
-      }
-      function todayStr() {
-        var d = new Date(), m = String(d.getMonth() + 1), day = String(d.getDate());
-        return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
-      }
-      function ensureToday() {
-        var t = todayStr();
-        if (!state.todayDate) { state.todayDate = t; return; }
-        if (state.todayDate !== t) { state.todayDate = t; state.wins = 0; state.losses = 0; state.todayRR = 0; saveState(); }
-      }
-      function maxDiv(r) { return (r === 'UNRANKED' || r === 'RADIANT') ? 0 : 4; }
-      function clampDiv(r, d) { var m = maxDiv(r); if (m === 0) { return 0; } var n = parseInt(d, 10); return (isNaN(n) || n < 1) ? 1 : (n > m ? m : n); }
-      function uncapped(r) { return r === 'IMMORTAL' || r === 'RADIANT'; }
-      function rCol(r) { return RCOL[r] || '#64748b'; }
-      function rLbl(r, d) { return (maxDiv(r) === 0 || !state.showDiv) ? r : (r + ' ' + clampDiv(r, d)); }
-      function fmtTRR(v) { var n = parseInt(v, 10) || 0; return (n > 0 ? '+' : '') + n + ' RR'; }
-      function clsTRR(v) { var n = parseInt(v, 10) || 0; return n > 0 ? 'trr pos' : (n < 0 ? 'trr neg' : 'trr zero'); }
-      function rgba(hex, a) {
-        var c = String(hex || '#c088fc').replace('#', '');
-        if (c.length === 3) { c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2]; }
-        var n = parseInt(c, 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
-      }
-      function glowHex() {
-        if (state.glowColor === 'rank') { return rCol(state.rank); }
-        for (var i = 0; i < GCOLS.length; i++) { if (GCOLS[i].id === state.glowColor && GCOLS[i].h) { return GCOLS[i].h; } }
-        return rCol(state.rank);
-      }
-      function iconUrl(r, d) {
-        var m = RANK_TIER_MAP[r] || RANK_TIER_MAP.UNRANKED;
-        var k = (r === 'UNRANKED' || r === 'RADIANT') ? '0' : String(clampDiv(r, d) || 1);
-        return CDN + String(m.hasOwnProperty(k) ? m[k] : (m['1'] || 0)) + '/largeicon.png';
-      }
-      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
-      function loadState() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) { state.todayDate = todayStr(); committedRR = state.rr; return; }
-          var p = JSON.parse(raw); if (!p || typeof p !== 'object') { return; }
-          Object.keys(DEF).forEach(function (k) {
-            if (p[k] !== undefined && p[k] !== null) {
-              if (k === 'socialHandles' && typeof p[k] === 'object') {
-                Object.keys(DEF.socialHandles).forEach(function (sk) {
-                  if (p[k][sk] !== undefined) { state.socialHandles[sk] = String(p[k][sk]); }
-                });
-              } else { state[k] = p[k]; }
+        function glowHex() {
+          for (var i = 0; i < GLOW_COLORS.length; i++) {
+            if (GLOW_COLORS[i].id === state.glowColor && GLOW_COLORS[i].hex) { return GLOW_COLORS[i].hex; }
+          }
+          return rCol(state.rank);
+        }
+        function formatRankLabel() {
+          var cd = clampDiv(state.rank, state.division);
+          return (cd > 0 && state.showDiv) ? (state.rank + ' ' + cd) : state.rank;
+        }
+        function stateSig(st) {
+          var s = st || state;
+          var h = s.socialHandles || {};
+          return JSON.stringify([
+            s.playerName, s.rank, clampDiv(s.rank, s.division), s.rr, s.wins, s.losses,
+            s.todayRR, s.todayDate, !!s.showDiv, !!s.divBadge, !!s.showTodayRR, s.iconMode,
+            !!s.glowEnabled, s.glowIntensity, s.glowColor, !!s.glowBlink, s.glowBlinkSpeed,
+            !!s.socialShow, s.socialPlatform, s.socialPos, !!s.socialAutoRotate, s.socialRotateSec,
+            s.socialRotateList, h.instagram, h.youtube, h.kick, h.x, h.discord, !!s.autoScale, s.scale
+          ]);
+        }
+        function saveState() {
+          try { window.localStorage.setItem(LS_STATE, JSON.stringify(state)); } catch (e) {}
+        }
+        function loadState() {
+          try {
+            var raw = window.localStorage.getItem(LS_STATE);
+            if (!raw) { return; }
+            var p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              for (var k in DEF) {
+                if (Object.prototype.hasOwnProperty.call(DEF, k) && p[k] !== undefined) { state[k] = p[k]; }
+              }
+              if (!state.socialHandles || typeof state.socialHandles !== 'object') {
+                state.socialHandles = JSON.parse(JSON.stringify(DEF.socialHandles));
+              }
+              delete state.socialHandles._fx;
             }
-          });
-          if (!Array.isArray(state.socialRotateList) || !state.socialRotateList.length) { state.socialRotateList = ['youtube', 'instagram', 'kick']; }
-          if (!state.sbUrl) { state.sbUrl = SB_DEFAULT_URL; }
-          if (!state.sbKey) { state.sbKey = SB_DEFAULT_KEY; }
+          } catch (e) {}
+          if (state.todayDate !== todayStr()) {
+            state.todayDate = todayStr(); state.todayRR = 0; state.wins = 0; state.losses = 0;
+          }
           state.division = clampDiv(state.rank, state.division);
-          ensureToday();
-          committedRR = Number(state.rr || 0);
-        } catch (e) {}
-      }
-      function loadSess() { try { var r = localStorage.getItem(SESSION_KEY); var p = r ? JSON.parse(r) : null; sess = (p && p.access_token) ? p : null; } catch (e) { sess = null; } }
-      function saveSess(s) { sess = s || null; try { if (sess) { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } else { localStorage.removeItem(SESSION_KEY); } } catch (e) {} }
-      function copyText(txt) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(function () { toast('Copied!'); }, function () { fbCopy(txt); });
+          committedRR = state.rr;
+        }
+        function saveSess() {
+          try {
+            if (sess) { window.localStorage.setItem(LS_SESS, JSON.stringify(sess)); }
+            else { window.localStorage.removeItem(LS_SESS); }
+          } catch (e) {}
+        }
+        function loadSess() {
+          try {
+            var raw = window.localStorage.getItem(LS_SESS);
+            if (raw) { sess = JSON.parse(raw); }
+          } catch (e) { sess = null; }
+        }
+        function toast(msg, withUndo) {
+          var t = document.getElementById('toast');
+          if (!t || ui.clean) { return; }
+          clr(t);
+          t.appendChild(el('span', '', msg));
+          if (withUndo && ui.deleted) {
+            var ub = el('button', 'mini-btn btn-amber', 'Undo'); ub.type = 'button';
+            ub.addEventListener('click', function () {
+              if (!ui.deleted) { return; }
+              state.history.splice(ui.deleted.idx, 0, ui.deleted.item);
+              ui.deleted = null; saveState(); renderStats(); t.classList.add('hidden');
+            });
+            t.appendChild(ub);
+          }
+          t.classList.remove('hidden');
+          if (timers.toast) { clearTimeout(timers.toast); }
+          timers.toast = setTimeout(function () { t.classList.add('hidden'); }, withUndo ? 4500 : 2400);
+        }
+
+        /* Zero-Blink In-Place Pill Widget */
+        function createPillWidget(container) {
+          var out = el('div', 'ov-outer');
+          var halo = el('div', 'pill-halo');
+          var pill = el('div', 'ov-pill');
+          var main = el('div', 'ov-main');
+
+          var iconWrap = el('div', 'icon-wrap');
+          var imgEl = el('img'); imgEl.alt = 'Rank';
+          var svgFb = el('div', 'hidden');
+          var badgeEl = el('div', 'div-badge');
+          imgEl.addEventListener('error', function () {
+            imgEl.classList.add('hidden'); svgFb.classList.remove('hidden');
+          });
+          iconWrap.appendChild(imgEl); iconWrap.appendChild(svgFb); iconWrap.appendChild(badgeEl);
+
+          var mid = el('div', 'ov-mid');
+          var topLine = el('div', 'ov-top-line');
+          var nameEl = el('div', 'ov-name');
+          nameEl.appendChild(makeCrownSvg());
+          var nameTxt = el('span', '', 'JAATOG'); nameEl.appendChild(nameTxt);
+          var inlineSoc = el('div', 'soc-chip');
+          var inlineSocIco = el('span', 'row');
+          var inlineSocTxt = el('span', '', '@imjaatog');
+          inlineSoc.appendChild(inlineSocIco); inlineSoc.appendChild(inlineSocTxt);
+          topLine.appendChild(nameEl); topLine.appendChild(inlineSoc);
+
+          var rankLine = el('div', 'ov-rank-line');
+          var rankEl = el('span', 'ov-rank', 'DIAMOND 4');
+          var rrValEl = el('span', 'ov-rr', '65 RR');
+          rankLine.appendChild(rankEl); rankLine.appendChild(rrValEl);
+
+          var rrTrack = el('div', 'rr-track');
+          var rrBarFill = el('div', 'rr-fill');
+          rrTrack.appendChild(rrBarFill);
+          mid.appendChild(topLine); mid.appendChild(rankLine); mid.appendChild(rrTrack);
+
+          var right = el('div', 'ov-right');
+          var wl = el('div', 'ov-wl');
+          var wlW = el('span', '', '0W'); wlW.style.color = '#34d399';
+          var wlSep = el('span', '', '·'); wlSep.style.color = '#64748b';
+          var wlL = el('span', '', '0L'); wlL.style.color = '#fb7185';
+          wl.appendChild(wlW); wl.appendChild(wlSep); wl.appendChild(wlL);
+          var todayRrEl = el('div', 'ov-trr', '0 RR');
+          right.appendChild(wl); right.appendChild(todayRrEl);
+
+          main.appendChild(iconWrap); main.appendChild(mid); main.appendChild(right);
+          pill.appendChild(main);
+
+          var botSoc = el('div', 'soc-strip hidden');
+          var botSocIco = el('span', 'row');
+          var botSocTxt = el('span', '', '@imjaatog');
+          botSoc.appendChild(botSocIco); botSoc.appendChild(botSocTxt);
+          pill.appendChild(botSoc);
+
+          var fxLayer = el('div', 'pill-fx-layer');
+          var fxTint = el('div', 'pill-fx-tint');
+          var fxSweep = el('div', 'pill-fx-sweep');
+          var fxBanner = el('div', 'pill-fx-banner', '');
+          fxLayer.appendChild(fxTint); fxLayer.appendChild(fxSweep); fxLayer.appendChild(fxBanner);
+          pill.appendChild(fxLayer);
+
+          out.appendChild(halo); out.appendChild(pill);
+          if (container) { container.appendChild(out); }
+          return {
+            outer: out, halo: halo, pill: pill, iconWrap: iconWrap, imgEl: imgEl, svgFb: svgFb, badgeEl: badgeEl,
+            nameTxt: nameTxt, rankEl: rankEl, rrValEl: rrValEl, rrBarFill: rrBarFill,
+            wlW: wlW, wlL: wlL, todayRrEl: todayRrEl,
+            inlineSoc: inlineSoc, inlineSocIco: inlineSocIco, inlineSocTxt: inlineSocTxt,
+            botSoc: botSoc, botSocIco: botSocIco, botSocTxt: botSocTxt,
+            fxBanner: fxBanner, fxTimer: null, lastIconUrl: '', lastSvgRank: '', lastSocKey: ''
+          };
+        }
+
+        function updatePillWidget(w) {
+          if (!w) { return; }
+          var cd = clampDiv(state.rank, state.division), rc = rCol(state.rank), gh = glowHex();
+          var gp = Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) / 100;
+
+          w.outer.className = 'ov-outer' + (state.glowEnabled && gp > 0 && state.glowBlink ? ' blink' : '');
+          if (state.glowBlink) {
+            w.outer.style.setProperty('--bdur', state.glowBlinkSpeed === 'slow' ? '3s' : (state.glowBlinkSpeed === 'fast' ? '0.9s' : '1.8s'));
+          }
+          if (state.glowEnabled && gp > 0) {
+            w.halo.style.background = 'radial-gradient(circle,' + rgba(gh, 0.56 * gp) + ' 0%,' + rgba(gh, 0.1 * gp) + ' 60%,transparent 80%)';
+            w.halo.style.opacity = '1';
+            w.pill.style.borderColor = rgba(gh, 0.5 + 0.5 * gp);
+            w.pill.style.boxShadow = '0 0 ' + Math.round(14 + 24 * gp) + 'px ' + rgba(gh, 0.5 * gp) + ',inset 0 0 ' + Math.round(8 + 10 * gp) + 'px ' + rgba(gh, 0.2 * gp) + ',0 10px 26px rgba(0,0,0,0.65)';
+            w.iconWrap.style.filter = 'drop-shadow(0 0 ' + Math.round(6 + 10 * gp) + 'px ' + rgba(gh, 0.7 * gp) + ')';
+          } else {
+            w.halo.style.opacity = '0';
+            w.pill.style.borderColor = 'rgba(255,255,255,0.16)';
+            w.pill.style.boxShadow = '0 10px 26px rgba(0,0,0,0.6)';
+            w.iconWrap.style.filter = 'none';
+          }
+
+          var url = getIconUrl(state.rank, cd) + (ui.iconBust ? '?b=' + ui.iconBust : '');
+          if (state.iconMode === 'svg') {
+            w.imgEl.classList.add('hidden'); w.svgFb.classList.remove('hidden');
+          } else {
+            if (w.lastIconUrl !== url) {
+              w.lastIconUrl = url;
+              w.imgEl.src = url;
+              w.imgEl.classList.remove('hidden');
+              w.svgFb.classList.add('hidden');
+            }
+          }
+          if (w.lastSvgRank !== state.rank) {
+            w.lastSvgRank = state.rank;
+            clr(w.svgFb); w.svgFb.appendChild(makeShieldSvg(state.rank, 44));
+          }
+          if (cd > 0 && state.divBadge) {
+            w.badgeEl.textContent = ROMAN[cd]; w.badgeEl.classList.remove('hidden');
+          } else {
+            w.badgeEl.classList.add('hidden');
+          }
+
+          w.nameTxt.textContent = String(state.playerName || 'JAATOG').toUpperCase();
+          w.rankEl.textContent = formatRankLabel();
+          w.rankEl.style.color = rc;
+          w.rrValEl.textContent = (parseInt(state.rr, 10) || 0) + ' RR';
+          var pct = uncapped(state.rank) ? Math.min(100, (state.rr % 100) || (state.rr > 0 ? 100 : 0)) : Math.max(0, Math.min(100, state.rr));
+          w.rrBarFill.style.width = pct + '%';
+          w.rrBarFill.style.background = 'linear-gradient(90deg,' + rc + ',#ffffff)';
+
+          w.wlW.textContent = (parseInt(state.wins, 10) || 0) + 'W';
+          w.wlL.textContent = (parseInt(state.losses, 10) || 0) + 'L';
+          if (state.showTodayRR) {
+            var tr = parseInt(state.todayRR, 10) || 0;
+            w.todayRrEl.textContent = (tr > 0 ? '+' : '') + tr + ' RR';
+            w.todayRrEl.style.color = tr > 0 ? '#34d399' : (tr < 0 ? '#fb7185' : '#94a3b8');
+            w.todayRrEl.classList.remove('hidden');
+          } else {
+            w.todayRrEl.classList.add('hidden');
+          }
+
+          var plat = state.socialPlatform || 'youtube';
+          var handle = (state.socialHandles && state.socialHandles[plat]) || '@imjaatog';
+          var sk = (state.socialShow ? '1' : '0') + '|' + state.socialPos + '|' + plat + '|' + handle;
+          if (w.lastSocKey !== sk) {
+            w.lastSocKey = sk;
+            if (!state.socialShow) {
+              w.inlineSoc.classList.add('hidden'); w.botSoc.classList.add('hidden');
+            } else if (state.socialPos === 'bottom') {
+              w.inlineSoc.classList.add('hidden'); w.botSoc.classList.remove('hidden');
+              clr(w.botSocIco); w.botSocIco.appendChild(makeSocialSvg(plat, 13));
+              w.botSocTxt.textContent = handle;
+            } else {
+              w.botSoc.classList.add('hidden'); w.inlineSoc.classList.remove('hidden');
+              clr(w.inlineSocIco); w.inlineSocIco.appendChild(makeSocialSvg(plat, 12));
+              w.inlineSocTxt.textContent = handle;
+            }
+          }
+        }
+
+        function applyAutoFitScale(wrapEl, cW, cH, isPreview) {
+          if (!wrapEl || !cW || !cH) { return; }
+          var sc = (parseInt(state.scale, 10) || 100) / 100;
+          if (state.autoScale) {
+            var natW = (wrapEl.offsetWidth || 340) + 46;
+            var natH = (wrapEl.offsetHeight || 86) + 46;
+            sc = Math.min(cW / natW, cH / natH);
+            if (isPreview) { sc = Math.min(sc, (parseInt(state.scale, 10) || 100) / 100); }
+          }
+          sc = Math.max(0.3, Math.min(4.0, Math.round(sc * 1000) / 1000));
+          var scStr = String(sc);
+          if (wrapEl.getAttribute('data-scale') !== scStr) {
+            wrapEl.setAttribute('data-scale', scStr);
+            wrapEl.style.transform = 'scale(' + scStr + ')';
+          }
+        }
+        function updateScales() {
+          if (ui.clean && pills.clean) {
+            applyAutoFitScale(pills.clean.outer, window.innerWidth, window.innerHeight, false);
+          } else {
+            if (pills.preview && els.prevStage) {
+              applyAutoFitScale(pills.preview.outer, els.prevStage.clientWidth, els.prevStage.clientHeight, true);
+            }
+            if (ui.fs && pills.fs) {
+              applyAutoFitScale(pills.fs.outer, window.innerWidth, window.innerHeight, false);
+            }
+          }
+        }
+        function playPillFlash(w, type) {
+          if (!w || !w.pill) { return; }
+          var isP = type === 'promo';
+          if (w.fxTimer) { clearTimeout(w.fxTimer); w.fxTimer = null; }
+          w.pill.classList.remove('f-promo'); w.pill.classList.remove('f-demo');
+          if (w.fxBanner) { w.fxBanner.textContent = isP ? '▲ RANK UP!' : '▼ DEMOTED'; }
+          void w.pill.offsetWidth;
+          w.pill.classList.add(isP ? 'f-promo' : 'f-demo');
+          w.fxTimer = setTimeout(function () {
+            w.pill.classList.remove('f-promo'); w.pill.classList.remove('f-demo'); w.fxTimer = null;
+          }, 2250);
+        }
+        function fireFx(type, sendLive, isTest) {
+          if (type !== 'promo' && type !== 'demo') { return; }
+          if (ui.clean) { playPillFlash(pills.clean, type); }
+          else {
+            if (pills.preview) { playPillFlash(pills.preview, type); }
+            if (pills.fs) { playPillFlash(pills.fs, type); }
+          }
+          if (sendLive && !ui.clean) {
+            var fid = Date.now();
+            state.lastFx = { type: type, id: fid };
+            ui.lastPlayedFxId = fid;
+            saveState();
+            if (sess && sess.access_token) {
+              if (timers.push) { clearTimeout(timers.push); timers.push = null; }
+              sbPush(false);
+              if (isTest) { toast((type === 'promo' ? 'Promo' : 'Demo') + ' Flash sent live!'); }
+            } else if (isTest) {
+              toast('Preview only — Sign in to send live');
+            }
+          }
+        }
+
+        /* Supabase Sync */
+        function sbBase() { return String(state.sbUrl || SB_DEFAULT_URL).replace(/\/+$/, ''); }
+        function sbKey() { return String(state.sbKey || SB_DEFAULT_KEY).trim(); }
+        function buildPayload() {
+          var h = {};
+          SOCIALS.forEach(function (sp) { h[sp.id] = String((state.socialHandles && state.socialHandles[sp.id]) || sp.def); });
+          if (state.lastFx && state.lastFx.type && state.lastFx.id) {
+            h._fx = { type: String(state.lastFx.type), id: Number(state.lastFx.id) };
+          }
+          return {
+            id: SB_ROW_ID, player_name: String(state.playerName || 'JAATOG'), rank: String(state.rank || 'DIAMOND'),
+            tier: clampDiv(state.rank, state.division), rr: Math.max(0, parseInt(state.rr, 10) || 0),
+            wins: Math.max(0, parseInt(state.wins, 10) || 0), losses: Math.max(0, parseInt(state.losses, 10) || 0),
+            today_rr: parseInt(state.todayRR, 10) || 0, today_date: state.todayDate || todayStr(),
+            show_div: !!state.showDiv, div_badge: !!state.divBadge, show_trr: !!state.showTodayRR,
+            glow_enabled: !!state.glowEnabled, glow_intensity: Math.max(0, Math.min(100, parseInt(state.glowIntensity, 10) || 0)),
+            glow_color: String(state.glowColor || 'rank'), glow_blink: !!state.glowBlink, glow_blink_speed: String(state.glowBlinkSpeed || 'normal'),
+            social_show: !!state.socialShow, social_platform: String(state.socialPlatform || 'youtube'), social_pos: String(state.socialPos || 'inline'),
+            social_auto_rotate: !!state.socialAutoRotate, social_rotate_sec: parseInt(state.socialRotateSec, 10) || 6,
+            social_rotate_list: Array.isArray(state.socialRotateList) && state.socialRotateList.length ? state.socialRotateList : ['youtube', 'instagram', 'kick'],
+            social_handles: h, auto_scale: !!state.autoScale,
+            scale: Math.max(30, Math.min(400, parseInt(state.scale, 10) || 100)), updated_at: new Date().toISOString()
+          };
+        }
+        function applyRow(row, allowFlash) {
+          if (!row || typeof row !== 'object') { return; }
+          var oR = state.rank, oD = state.division, prevRK = ui.lastRotKey;
+          var pulledFx = null;
+          if (row.player_name != null) { state.playerName = String(row.player_name); }
+          if (row.rank && RANK_TIER_MAP[String(row.rank).toUpperCase()]) { state.rank = String(row.rank).toUpperCase(); }
+          state.division = clampDiv(state.rank, row.tier != null ? row.tier : state.division);
+          if (row.rr != null) { state.rr = Math.max(0, parseInt(row.rr, 10) || 0); committedRR = state.rr; }
+          if (row.wins != null) { state.wins = Math.max(0, parseInt(row.wins, 10) || 0); }
+          if (row.losses != null) { state.losses = Math.max(0, parseInt(row.losses, 10) || 0); }
+          if (row.today_rr != null) { state.todayRR = parseInt(row.today_rr, 10) || 0; }
+          if (row.today_date) { state.todayDate = String(row.today_date).slice(0, 10); }
+          if (typeof row.show_div === 'boolean') { state.showDiv = row.show_div; }
+          if (typeof row.div_badge === 'boolean') { state.divBadge = row.div_badge; }
+          if (typeof row.show_trr === 'boolean') { state.showTodayRR = row.show_trr; }
+          if (typeof row.glow_enabled === 'boolean') { state.glowEnabled = row.glow_enabled; }
+          if (row.glow_intensity != null) { state.glowIntensity = Math.max(0, Math.min(100, parseInt(row.glow_intensity, 10) || 0)); }
+          if (row.glow_color) { state.glowColor = String(row.glow_color); }
+          if (typeof row.glow_blink === 'boolean') { state.glowBlink = row.glow_blink; }
+          if (row.glow_blink_speed === 'slow' || row.glow_blink_speed === 'normal' || row.glow_blink_speed === 'fast') { state.glowBlinkSpeed = row.glow_blink_speed; }
+          if (typeof row.social_show === 'boolean') { state.socialShow = row.social_show; }
+          if (row.social_pos === 'inline' || row.social_pos === 'bottom') { state.socialPos = row.social_pos; }
+          if (typeof row.social_auto_rotate === 'boolean') { state.socialAutoRotate = row.social_auto_rotate; }
+          if (row.social_rotate_sec != null) { state.socialRotateSec = Math.max(2, Math.min(30, parseInt(row.social_rotate_sec, 10) || 6)); }
+          if (Array.isArray(row.social_rotate_list) && row.social_rotate_list.length) { state.socialRotateList = row.social_rotate_list; }
+          if (row.social_platform && (!state.socialAutoRotate || state.socialRotateList.indexOf(state.socialPlatform) === -1)) { state.socialPlatform = String(row.social_platform); }
+          if (row.social_handles && typeof row.social_handles === 'object') {
+            if (row.social_handles._fx && typeof row.social_handles._fx === 'object') {
+              var fxId = Number(row.social_handles._fx.id || row.social_handles._fx.ts || 0);
+              var fxTp = String(row.social_handles._fx.type || '');
+              if (fxId && (fxTp === 'promo' || fxTp === 'demo')) { pulledFx = { type: fxTp, id: fxId }; }
+            }
+            SOCIALS.forEach(function (sp) {
+              if (row.social_handles[sp.id] !== undefined) { state.socialHandles[sp.id] = String(row.social_handles[sp.id] || ''); }
+            });
+          }
+          if (typeof row.auto_scale === 'boolean') { state.autoScale = row.auto_scale; }
+          if (row.scale != null) { state.scale = Math.max(30, Math.min(400, parseInt(row.scale, 10) || 100)); }
+
+          if (rotKey() !== prevRK) { setupRot(); }
+          var sig = stateSig(state);
+          var changed = sig !== ui.lastAppliedSig;
+          if (changed) {
+            ui.lastAppliedSig = sig;
+            saveState();
+            if (ui.clean) { renderClean(); } else { renderAll(); }
+          } else if (ui.clean) {
+            renderDbg();
+          }
+
+          var fxDone = false;
+          if (!ui.fxInited) {
+            ui.fxInited = true;
+            if (pulledFx) { ui.lastPlayedFxId = pulledFx.id; }
+          } else if (allowFlash && pulledFx && pulledFx.id > ui.lastPlayedFxId && (Date.now() - pulledFx.id) < 15000) {
+            ui.lastPlayedFxId = pulledFx.id;
+            fireFx(pulledFx.type, false, false);
+            fxDone = true;
+          }
+          if (allowFlash && !fxDone && changed) {
+            var nI = RANKS.indexOf(state.rank), oI = RANKS.indexOf(oR);
+            if (nI > oI || (nI === oI && state.division > oD)) { fireFx('promo', false, false); }
+            else if (nI < oI || (nI === oI && state.division < oD)) { fireFx('demo', false, false); }
+          }
+        }
+        function sbPull(allowFlash, manual) {
+          if (pulling) { return; }
+          pulling = true;
+          ui.pollSeq += 1;
+          if (timers.wd) { clearTimeout(timers.wd); }
+          timers.wd = setTimeout(function () { pulling = false; }, 8000);
+          var url = sbBase() + '/rest/v1/' + SB_TABLE + '?id=eq.' + SB_ROW_ID + '&select=*&rr=neq.-' + ui.pollSeq;
+          try {
+            fetch(url, {
+              method: 'GET', cache: 'no-store',
+              headers: { 'apikey': sbKey(), 'Accept': 'application/json' }
+            }).then(function (r) {
+              if (!r.ok) { throw new Error('HTTP ' + r.status); }
+              return r.json();
+            }).then(function (rows) {
+              pulling = false; if (timers.wd) { clearTimeout(timers.wd); timers.wd = null; }
+              ui.pollStatus = 'OK'; ui.pollTime = timeStr();
+              if (Array.isArray(rows) && rows.length) { applyRow(rows[0], allowFlash); }
+              else if (ui.clean) { renderDbg(); }
+              if (manual) { toast('Pulled from Supabase!'); }
+            }).catch(function () {
+              pulling = false; if (timers.wd) { clearTimeout(timers.wd); timers.wd = null; }
+              ui.pollStatus = 'ERR'; ui.pollTime = timeStr();
+              if (ui.clean) { renderDbg(); }
+              if (manual) { toast('Pull failed'); }
+            });
+          } catch (e) { pulling = false; }
+        }
+        function sbRefresh(cb) {
+          if (!sess || !sess.refresh_token) { cb(false); return; }
+          try {
+            fetch(sbBase() + '/auth/v1/token?grant_type=refresh_token', {
+              method: 'POST',
+              headers: { 'apikey': sbKey(), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh_token: sess.refresh_token })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+              if (res.ok && res.d && res.d.access_token) {
+                sess.access_token = res.d.access_token;
+                sess.refresh_token = res.d.refresh_token || sess.refresh_token;
+                sess.expires_at = Math.floor(Date.now() / 1000) + (res.d.expires_in || 3600);
+                saveSess(); cb(true);
+              } else { cb(false); }
+            }).catch(function () { cb(false); });
+          } catch (e) { cb(false); }
+        }
+        function sbPush(retried) {
+          if (!sess || !sess.access_token) { return; }
+          var nowSec = Math.floor(Date.now() / 1000);
+          if (!retried && sess.expires_at && (sess.expires_at - nowSec) < 90) {
+            sbRefresh(function (ok) { if (ok) { sbPush(true); } });
             return;
           }
-        } catch (e) {}
-        fbCopy(txt);
-      }
-      function fbCopy(txt) {
-        try {
-          var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-          document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-          toast('Copied!');
-        } catch (e) { toast('Copy failed'); }
-      }
-      function permUrl() {
-        try { if (location.protocol === 'http:' || location.protocol === 'https:') { return location.origin + location.pathname + '?view=overlay&clean=1'; } } catch (e) {}
-        return 'index.html?view=overlay&clean=1';
-      }
-
-      /* ---- SVG & RANK ICONS ---- */
-      function shieldSvg(r, sz) {
-        var c = rCol(r), s = sEl('svg', { viewBox: '0 0 64 64', width: sz, height: sz });
-        s.setAttribute('class', 'rico-i');
-        s.appendChild(sEl('polygon', { points: '32,4 56,16 52,44 32,60 12,44 8,16', fill: '#131f2b', stroke: c, 'stroke-width': 4 }));
-        s.appendChild(sEl('polygon', { points: '32,20 41,32 32,44 23,32', fill: c }));
-        return s;
-      }
-      function rankIcon(r, d, sz, sm) {
-        var cd = clampDiv(r, d), w = el('span', 'rico-w');
-        w.style.width = sz + 'px'; w.style.height = sz + 'px';
-        var img = document.createElement('img'); img.className = 'rico-i'; img.alt = rLbl(r, cd); img.src = iconUrl(r, cd);
-        img.addEventListener('error', function () { if (img.parentNode) { img.parentNode.replaceChild(shieldSvg(r, sz), img); } });
-        w.appendChild(img);
-        if (state.divBadge && maxDiv(r) > 0 && ROMAN[String(cd)]) {
-          var b = el('span', sm ? 'dbadge sm' : 'dbadge', ROMAN[String(cd)]); b.style.borderColor = rCol(r); w.appendChild(b);
-        }
-        return w;
-      }
-      function crownSvg() { var s = sEl('svg', { viewBox: '0 0 24 24', width: 12, height: 12 }); s.appendChild(sEl('path', { d: 'M3 18L2 7l5.5 4L12 5l4.5 6L22 7l-1 11H3zm0 2h18v2H3v-2z', fill: '#facc15' })); return s; }
-      function socSvg(p, sz) {
-        var s = sEl('svg', { viewBox: '0 0 24 24', width: sz || 13, height: sz || 13 });
-        if (p === 'instagram') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 6, fill: '#e1306c' })); s.appendChild(sEl('circle', { cx: 12, cy: 12, r: 4.5, fill: 'none', stroke: '#fff', 'stroke-width': 2 })); }
-        else if (p === 'youtube') { s.appendChild(sEl('rect', { x: 2, y: 5, width: 20, height: 14, rx: 4, fill: '#ff0000' })); s.appendChild(sEl('polygon', { points: '10,9 16,12 10,15', fill: '#fff' })); }
-        else if (p === 'kick') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 4, fill: '#0b0e0f', stroke: '#53fc18', 'stroke-width': 1 })); s.appendChild(sEl('path', { d: 'M6 5h4v5h2V7h2V5h4v5h-2v4h2v5h-4v-2h-2v-3h-2v5H6V5z', fill: '#53fc18' })); }
-        else if (p === 'x') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 4, fill: '#000', stroke: '#475569', 'stroke-width': 1 })); s.appendChild(sEl('path', { d: 'M6.5 6l4.4 5.9L6.5 18h1.8l3.5-4.7L15.3 18h2.4l-4.6-6.2L17.4 6h-1.8l-3.3 4.4L9 6H6.5z', fill: '#fff' })); }
-        else if (p === 'discord') { s.appendChild(sEl('rect', { x: 2, y: 2, width: 20, height: 20, rx: 5, fill: '#5865f2' })); s.appendChild(sEl('path', { d: 'M8 10c1.3-1 2.6-1 4-1s2.7 0 4 1c1 1.8 1.2 4 .5 6-1.2.9-2.2 1.2-3 1l-.5-.8c-.6.1-1.4.1-2 0l-.5.8c-.8.2-1.8-.1-3-1-.7-2-.5-4.2.5-6z', fill: '#fff' })); }
-        else { s.appendChild(sEl('circle', { cx: 12, cy: 12, r: 8, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2 })); }
-        return s;
-      }
-
-      /* ---- CRITICAL FIX #1: ZERO-BLINK PERSISTENT PILL WIDGET ---- */
-      function curSocial() {
-        if (!state.socialShow || state.socialPlatform === 'none') { return null; }
-        var h = state.socialHandles[state.socialPlatform] ? String(state.socialHandles[state.socialPlatform]).trim() : '';
-        return h ? { p: state.socialPlatform, h: h } : null;
-      }
-      function createPillWidget(container) {
-        var out = el('div', 'ov-outer');
-        var halo = el('div', 'pill-halo');
-        out.appendChild(halo);
-
-        var pill = el('div', 'ov-pill');
-        var main = el('div', 'ov-main');
-
-        var iconWrap = el('span', 'rico-w');
-        iconWrap.style.width = '46px'; iconWrap.style.height = '46px';
-        var imgEl = document.createElement('img');
-        imgEl.className = 'rico-i';
-        var svgFb = el('span', 'rico-i hidden');
-        imgEl.addEventListener('error', function () {
-          imgEl.classList.add('hidden');
-          svgFb.classList.remove('hidden');
-          clr(svgFb); svgFb.appendChild(shieldSvg(state.rank, 46));
-        });
-        var badgeEl = el('span', 'dbadge hidden', '');
-        iconWrap.appendChild(imgEl); iconWrap.appendChild(svgFb); iconWrap.appendChild(badgeEl);
-        main.appendChild(iconWrap);
-
-        var mid = el('div', 'ov-mid');
-        var nr = el('div', 'row'); nr.style.gap = '5px'; nr.style.whiteSpace = 'nowrap';
-        var pl = el('span', 'font-d'); pl.style.display = 'inline-flex'; pl.style.alignItems = 'center'; pl.style.gap = '4px'; pl.style.fontSize = '13px'; pl.style.fontWeight = '700';
-        pl.appendChild(crownSvg());
-        var nameEl = el('span', '', 'JAATOG'); pl.appendChild(nameEl);
-        nr.appendChild(pl);
-
-        var inlineSoc = el('span', 'soc-b hidden');
-        var inlineSocIco = el('span', ''); inlineSocIco.style.display = 'inline-flex';
-        var inlineSocTxt = el('span', '', '');
-        inlineSoc.appendChild(inlineSocIco); inlineSoc.appendChild(inlineSocTxt);
-        nr.appendChild(inlineSoc);
-        mid.appendChild(nr);
-
-        var rr = el('div', 'row'); rr.style.gap = '6px'; rr.style.whiteSpace = 'nowrap';
-        var rankEl = el('span', 'font-d', ''); rankEl.style.fontSize = '16px'; rankEl.style.fontWeight = '700'; rankEl.style.lineHeight = '1';
-        var rrValEl = el('span', 'font-d', ''); rrValEl.style.fontSize = '12px'; rrValEl.style.fontWeight = '700';
-        rr.appendChild(rankEl); rr.appendChild(rrValEl); mid.appendChild(rr);
-
-        var tr = el('div', 'p-track'); tr.style.height = '6px';
-        var rrBarFillEl = el('div', 'p-fill'); tr.appendChild(rrBarFillEl); mid.appendChild(tr);
-        main.appendChild(mid);
-
-        var wl = el('div', 'ov-wl'), wln = el('div', 'font-d'); wln.style.fontSize = '12px'; wln.style.fontWeight = '700';
-        var wlWinsEl = el('span', 'c-win', '0W');
-        var wlLossesEl = el('span', 'c-loss', '0L');
-        wln.appendChild(wlWinsEl); wln.appendChild(el('span', 'muted', ' · ')); wln.appendChild(wlLossesEl);
-        wl.appendChild(wln);
-        var todayRrEl = el('div', 'trr zero', '0 RR');
-        wl.appendChild(todayRrEl);
-        main.appendChild(wl); pill.appendChild(main);
-
-        var botSoc = el('div', 'soc-s hidden');
-        var botSocIco = el('span', ''); botSocIco.style.display = 'inline-flex';
-        var botSocTxt = el('span', '', '');
-        botSoc.appendChild(botSocIco); botSoc.appendChild(botSocTxt);
-        pill.appendChild(botSoc);
-
-        out.appendChild(pill);
-        if (container) { container.appendChild(out); }
-        return {
-          outer: out, halo: halo, pill: pill, iconWrap: iconWrap, imgEl: imgEl, svgFb: svgFb, badgeEl: badgeEl,
-          nameEl: nameEl, rankEl: rankEl, rrValEl: rrValEl, rrBarFillEl: rrBarFillEl,
-          wlWinsEl: wlWinsEl, wlLossesEl: wlLossesEl, todayRrEl: todayRrEl,
-          inlineSoc: inlineSoc, inlineSocIco: inlineSocIco, inlineSocTxt: inlineSocTxt,
-          botSoc: botSoc, botSocIco: botSocIco, botSocTxt: botSocTxt, lastSocKey: ''
-        };
-      }
-      function updatePillWidget(refs) {
-        if (!refs) { return; }
-        var cd = clampDiv(state.rank, state.division), rc = rCol(state.rank), gh = glowHex();
-        var gp = Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) / 100;
-
-        refs.outer.className = 'ov-outer' + (state.glowEnabled && gp > 0 && state.glowBlink ? ' blink' : '');
-        if (state.glowBlink) {
-          refs.outer.style.setProperty('--bdur', state.glowBlinkSpeed === 'slow' ? '3s' : (state.glowBlinkSpeed === 'fast' ? '0.9s' : '1.8s'));
-        }
-        if (state.glowEnabled && gp > 0) {
-          refs.halo.style.background = 'radial-gradient(circle,' + rgba(gh, 0.56 * gp) + ' 0%,' + rgba(gh, 0.1 * gp) + ' 60%,transparent 80%)';
-          refs.halo.style.opacity = '1';
-          refs.pill.style.borderColor = rgba(gh, 0.5 + 0.5 * gp);
-          refs.pill.style.boxShadow = '0 0 ' + Math.round(14 + 24 * gp) + 'px ' + rgba(gh, 0.5 * gp) + ',inset 0 0 ' + Math.round(8 + 10 * gp) + 'px ' + rgba(gh, 0.2 * gp) + ',0 10px 26px rgba(0,0,0,0.65)';
-          refs.iconWrap.style.filter = 'drop-shadow(0 0 ' + Math.round(6 + 10 * gp) + 'px ' + rgba(gh, 0.7 * gp) + ')';
-        } else {
-          refs.halo.style.opacity = '0';
-          refs.pill.style.borderColor = 'rgba(255,255,255,0.16)';
-          refs.pill.style.boxShadow = '0 10px 26px rgba(0,0,0,0.6)';
-          refs.iconWrap.style.filter = 'none';
-        }
-        refs.pill.className = 'ov-pill' + (ui.flash ? (' ' + ui.flash) : '');
-
-        /* ZERO-BLINK: Only update imgEl.src when the URL actually changes */
-        var nextUrl = iconUrl(state.rank, cd);
-        if (refs.imgEl.getAttribute('data-url') !== nextUrl) {
-          refs.imgEl.setAttribute('data-url', nextUrl);
-          refs.imgEl.classList.remove('hidden');
-          refs.svgFb.classList.add('hidden');
-          refs.imgEl.alt = rLbl(state.rank, cd);
-          refs.imgEl.src = nextUrl;
-        }
-        if (state.divBadge && maxDiv(state.rank) > 0 && ROMAN[String(cd)]) {
-          refs.badgeEl.className = 'dbadge';
-          refs.badgeEl.textContent = ROMAN[String(cd)];
-          refs.badgeEl.style.borderColor = rc;
-        } else {
-          refs.badgeEl.className = 'dbadge hidden';
-        }
-
-        refs.nameEl.textContent = (state.playerName || 'JAATOG').toUpperCase();
-        refs.rankEl.textContent = rLbl(state.rank, cd);
-        refs.rankEl.style.color = rc;
-        refs.rrValEl.textContent = state.rr + ' RR';
-
-        var pct = uncapped(state.rank) ? Math.min(100, (state.rr % 100) || (state.rr > 0 ? 100 : 0)) : Math.min(100, Math.max(0, state.rr));
-        refs.rrBarFillEl.style.width = pct + '%';
-        refs.rrBarFillEl.style.backgroundColor = rc;
-
-        refs.wlWinsEl.textContent = state.wins + 'W';
-        refs.wlLossesEl.textContent = state.losses + 'L';
-        if (state.showTodayRR) {
-          refs.todayRrEl.className = clsTRR(state.todayRR);
-          refs.todayRrEl.textContent = fmtTRR(state.todayRR);
-        } else {
-          refs.todayRrEl.className = 'muted';
-          refs.todayRrEl.textContent = 'TODAY';
-        }
-
-        var soc = curSocial();
-        var sKey = soc ? (soc.p + '|' + state.socialPos + '|' + soc.h) : 'none';
-        if (sKey !== refs.lastSocKey) {
-          refs.lastSocKey = sKey;
-          if (soc && state.socialPos === 'inline') {
-            refs.inlineSoc.classList.remove('hidden'); refs.botSoc.classList.add('hidden');
-            clr(refs.inlineSocIco); refs.inlineSocIco.appendChild(socSvg(soc.p, 12));
-            refs.inlineSocTxt.textContent = soc.h;
-          } else if (soc && state.socialPos === 'bottom') {
-            refs.inlineSoc.classList.add('hidden'); refs.botSoc.classList.remove('hidden');
-            clr(refs.botSocIco); refs.botSocIco.appendChild(socSvg(soc.p, 13));
-            refs.botSocTxt.textContent = soc.h;
-          } else {
-            refs.inlineSoc.classList.add('hidden'); refs.botSoc.classList.add('hidden');
-          }
-        }
-      }
-      /* ZERO-BLINK: Never reset transform before measuring; cache lastScale */
-      function applyAutoFitScale(wrap, cw, ch, cap) {
-        try {
-          if (!wrap || !cw || !ch) { return; }
-          var nw = wrap.offsetWidth || 300, nh = wrap.offsetHeight || 88;
-          var gp = (state.glowEnabled ? Math.max(0, Math.min(100, Number(state.glowIntensity || 0))) : 0) / 100;
-          var pad = Math.round(28 + gp * 16);
-          var sf = Math.min(Math.max(40, cw - pad) / nw, Math.max(40, ch - pad) / nh);
-          sf = Math.max(0.3, Math.min(cap || 4.0, sf));
-          var prev = parseFloat(wrap.getAttribute('data-scale') || '0');
-          if (Math.abs(sf - prev) > 0.002) {
-            wrap.setAttribute('data-scale', sf.toFixed(4));
-            wrap.style.transform = 'scale(' + sf.toFixed(4) + ')';
-          }
-        } catch (e) {}
-      }
-      function syncScale() {
-        var c = ui.clean ? document.getElementById('cleanStage') : (ui.fs ? document.getElementById('fsOv') : els.stage);
-        var refs = ui.clean ? pills.clean : (ui.fs ? pills.fs : pills.preview);
-        if (!c || !refs || !refs.outer) { return; }
-        if (state.autoScale) {
-          var cap = (ui.clean || ui.fs) ? 4.0 : Math.max(0.5, Number(state.scale || 100) / 100);
-          applyAutoFitScale(refs.outer, c.clientWidth || innerWidth, c.clientHeight || innerHeight, cap);
-        } else {
-          var man = Number(state.scale || 100) / 100;
-          var prev = parseFloat(refs.outer.getAttribute('data-scale') || '0');
-          if (Math.abs(man - prev) > 0.002) {
-            refs.outer.setAttribute('data-scale', man.toFixed(4));
-            refs.outer.style.transform = 'scale(' + man.toFixed(4) + ')';
-          }
-        }
-      }
-      function schedScale() {
-        if (timers.raf && window.cancelAnimationFrame) { cancelAnimationFrame(timers.raf); }
-        if (window.requestAnimationFrame) { timers.raf = requestAnimationFrame(function () { timers.raf = null; syncScale(); }); }
-        else { syncScale(); }
-      }
-      function renderClean() {
-        var cs = document.getElementById('cleanStage'); if (!cs) { return; }
-        cs.classList.remove('hidden');
-        if (!pills.clean) { clr(cs); pills.clean = createPillWidget(cs); }
-        updatePillWidget(pills.clean);
-        schedScale(); renderDbg();
-      }
-      function flash(cls) {
-        ui.flash = cls;
-        if (ui.clean) { updatePillWidget(pills.clean); }
-        else { if (pills.preview) { updatePillWidget(pills.preview); } if (pills.fs) { updatePillWidget(pills.fs); } }
-        if (timers.flash) { clearTimeout(timers.flash); }
-        timers.flash = setTimeout(function () {
-          ui.flash = '';
-          if (ui.clean) { updatePillWidget(pills.clean); }
-          else { if (pills.preview) { updatePillWidget(pills.preview); } if (pills.fs) { updatePillWidget(pills.fs); } }
-        }, 900);
-      }
-
-      /* ---- SUPABASE LIVE SYNC ---- */
-      function sbBase() { return String(state.sbUrl || SB_DEFAULT_URL).replace(/\/+$/, ''); }
-      function sbKey() { return String(state.sbKey || SB_DEFAULT_KEY).trim(); }
-      /* ZERO-BLINK: Exclude updated_at so idle polls touch ZERO DOM nodes */
-      function stateSig() {
-        return [
-          state.playerName, state.rank, clampDiv(state.rank, state.division), state.rr, state.wins, state.losses, state.todayRR,
-          state.showDiv ? 1 : 0, state.divBadge ? 1 : 0, state.showTodayRR ? 1 : 0,
-          state.glowEnabled ? 1 : 0, state.glowIntensity, state.glowColor, state.glowBlink ? 1 : 0, state.glowBlinkSpeed,
-          state.socialShow ? 1 : 0, state.socialPlatform, state.socialPos, state.socialAutoRotate ? 1 : 0, state.socialRotateSec,
-          (state.socialRotateList || []).join(','), JSON.stringify(state.socialHandles || {}), state.autoScale ? 1 : 0, state.scale
-        ].join('|');
-      }
-      function rotKey() { return [state.socialShow ? 1 : 0, state.socialAutoRotate ? 1 : 0, state.socialRotateSec, (state.socialRotateList || []).join(',')].join('|'); }
-      function renderDbg() {
-        var d = document.getElementById('dbgPill'); if (!d) { return; }
-        if (!ui.debug || !ui.clean) { d.classList.add('hidden'); return; }
-        d.classList.remove('hidden');
-        d.className = ui.pollStatus === 'OK' ? 'dbg-pill' : 'dbg-pill err';
-        var tail = ui.pollStatus === 'OK' ? (' · ' + state.rank + ' ' + state.rr + 'RR') : '';
-        d.textContent = 'SYNC #' + ui.pollSeq + ' · ' + ui.pollStatus + (ui.pollTime ? (' · ' + ui.pollTime) : '') + tail;
-      }
-      function buildPayload() {
-        return {
-          id: SB_ROW_ID, player_name: String(state.playerName || 'JAATOG'), rank: String(state.rank || 'DIAMOND'),
-          tier: clampDiv(state.rank, state.division), rr: Math.max(0, parseInt(state.rr, 10) || 0),
-          wins: Math.max(0, parseInt(state.wins, 10) || 0), losses: Math.max(0, parseInt(state.losses, 10) || 0),
-          today_rr: parseInt(state.todayRR, 10) || 0, today_date: state.todayDate || todayStr(),
-          show_div: !!state.showDiv, div_badge: !!state.divBadge, show_trr: !!state.showTodayRR,
-          glow_enabled: !!state.glowEnabled, glow_intensity: Math.max(0, Math.min(100, parseInt(state.glowIntensity, 10) || 0)),
-          glow_color: String(state.glowColor || 'rank'), glow_blink: !!state.glowBlink, glow_blink_speed: String(state.glowBlinkSpeed || 'normal'),
-          social_show: !!state.socialShow, social_platform: String(state.socialPlatform || 'youtube'), social_pos: String(state.socialPos || 'inline'),
-          social_auto_rotate: !!state.socialAutoRotate, social_rotate_sec: parseInt(state.socialRotateSec, 10) || 6,
-          social_rotate_list: Array.isArray(state.socialRotateList) ? state.socialRotateList : ['youtube', 'instagram', 'kick'],
-          social_handles: state.socialHandles, auto_scale: !!state.autoScale,
-          scale: Math.max(30, Math.min(400, parseInt(state.scale, 10) || 100)), updated_at: new Date().toISOString()
-        };
-      }
-      function applyRow(row, allowFlash) {
-        if (!row || typeof row !== 'object') { return; }
-        var oR = state.rank, oD = state.division, prevRK = ui.lastRotKey || rotKey();
-        if (row.player_name != null) { state.playerName = String(row.player_name); }
-        if (row.rank && RANK_TIER_MAP[String(row.rank).toUpperCase()]) { state.rank = String(row.rank).toUpperCase(); }
-        state.division = clampDiv(state.rank, row.tier != null ? row.tier : state.division);
-        if (row.rr != null) { state.rr = Math.max(0, parseInt(row.rr, 10) || 0); committedRR = state.rr; }
-        if (row.wins != null) { state.wins = Math.max(0, parseInt(row.wins, 10) || 0); }
-        if (row.losses != null) { state.losses = Math.max(0, parseInt(row.losses, 10) || 0); }
-        if (row.today_rr != null) { state.todayRR = parseInt(row.today_rr, 10) || 0; }
-        if (row.today_date) { state.todayDate = String(row.today_date).slice(0, 10); }
-        if (typeof row.show_div === 'boolean') { state.showDiv = row.show_div; }
-        if (typeof row.div_badge === 'boolean') { state.divBadge = row.div_badge; }
-        if (typeof row.show_trr === 'boolean') { state.showTodayRR = row.show_trr; }
-        if (typeof row.glow_enabled === 'boolean') { state.glowEnabled = row.glow_enabled; }
-        if (row.glow_intensity != null) { state.glowIntensity = Math.max(0, Math.min(100, parseInt(row.glow_intensity, 10) || 0)); }
-        if (row.glow_color) { state.glowColor = String(row.glow_color); }
-        if (typeof row.glow_blink === 'boolean') { state.glowBlink = row.glow_blink; }
-        if (row.glow_blink_speed === 'slow' || row.glow_blink_speed === 'normal' || row.glow_blink_speed === 'fast') { state.glowBlinkSpeed = row.glow_blink_speed; }
-        if (typeof row.social_show === 'boolean') { state.socialShow = row.social_show; }
-        if (row.social_pos === 'inline' || row.social_pos === 'bottom') { state.socialPos = row.social_pos; }
-        if (typeof row.social_auto_rotate === 'boolean') { state.socialAutoRotate = row.social_auto_rotate; }
-        if (row.social_rotate_sec != null) { state.socialRotateSec = Math.max(2, Math.min(30, parseInt(row.social_rotate_sec, 10) || 6)); }
-        if (Array.isArray(row.social_rotate_list) && row.social_rotate_list.length) { state.socialRotateList = row.social_rotate_list; }
-        if (row.social_platform && (!state.socialAutoRotate || state.socialRotateList.indexOf(state.socialPlatform) === -1)) { state.socialPlatform = String(row.social_platform); }
-        if (row.social_handles && typeof row.social_handles === 'object') {
-          Object.keys(row.social_handles).forEach(function (k) { state.socialHandles[k] = String(row.social_handles[k] || ''); });
-        }
-        if (typeof row.auto_scale === 'boolean') { state.autoScale = row.auto_scale; }
-        if (row.scale != null) { state.scale = Math.max(30, Math.min(400, parseInt(row.scale, 10) || 100)); }
-
-        if (rotKey() !== prevRK) { setupRot(); }
-        var sig = stateSig();
-        if (sig === ui.lastAppliedSig) {
-          if (ui.clean) { renderDbg(); }
-          return;
-        }
-        ui.lastAppliedSig = sig;
-        saveState();
-        if (ui.clean) { renderClean(); } else { renderAll(); }
-
-        if (allowFlash) {
-          var nI = RANKS.indexOf(state.rank), oI = RANKS.indexOf(oR);
-          if (nI > oI || (nI === oI && state.division > oD)) { flash('f-promo'); }
-          else if (nI < oI || (nI === oI && state.division < oD)) { flash('f-demo'); }
-        }
-      }
-      function sbPull(isPoll, cb) {
-        if (pulling) { if (cb) { cb(); } return; }
-        pulling = true;
-        if (timers.wd) { clearTimeout(timers.wd); }
-        timers.wd = setTimeout(function () { pulling = false; timers.wd = null; }, 8000);
-        ui.pollSeq += 1;
-        var url = sbBase() + '/rest/v1/' + SB_TABLE + '?id=eq.' + SB_ROW_ID + '&select=*&rr=neq.-' + ui.pollSeq;
-        try {
-          fetch(url, {
-            method: 'GET', mode: 'cors', cache: 'no-store',
-            headers: { 'apikey': sbKey(), 'Accept': 'application/json' }
-          }).then(function (r) {
-            if (!r.ok) { throw new Error('HTTP ' + r.status); }
-            return r.json();
-          }).then(function (rows) {
-            ui.pollStatus = 'OK';
-            ui.pollTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            if (Array.isArray(rows) && rows.length) {
-              applyRow(rows[0], !!isPoll);
-              ui.lastSync = ui.pollTime; ui.syncErr = false; ui.syncMsg = 'Pulled ' + ui.lastSync;
-              if (!ui.clean) { renderSyncPill(); renderSyncCard(); }
-            } else { renderDbg(); }
-            pulling = false; if (timers.wd) { clearTimeout(timers.wd); timers.wd = null; }
-            if (cb) { cb(); }
-          }, function (err) {
-            ui.pollStatus = 'ERR: ' + (err && err.message ? err.message : 'Network');
-            ui.pollTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            renderDbg();
-            if (!ui.clean) { ui.syncErr = true; ui.syncMsg = 'Pull ' + ui.pollStatus; renderSyncPill(); renderSyncCard(); }
-            pulling = false; if (timers.wd) { clearTimeout(timers.wd); timers.wd = null; }
-            if (cb) { cb(); }
-          });
-        } catch (e) {
-          pulling = false; if (timers.wd) { clearTimeout(timers.wd); timers.wd = null; }
-          if (cb) { cb(); }
-        }
-      }
-      function sbRefresh() {
-        if (!sess || !sess.refresh_token) { return Promise.reject(new Error('No refresh token')); }
-        return fetch(sbBase() + '/auth/v1/token?grant_type=refresh_token', {
-          method: 'POST', mode: 'cors',
-          headers: { 'apikey': sbKey(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: sess.refresh_token })
-        }).then(function (r) { if (!r.ok) { throw new Error('Refresh HTTP ' + r.status); } return r.json(); })
-          .then(function (d) {
-            if (!d || !d.access_token) { throw new Error('Bad refresh'); }
-            var exp = d.expires_at ? Number(d.expires_at) : (Math.floor(Date.now() / 1000) + (Number(d.expires_in) || 3600));
-            saveSess({ access_token: d.access_token, refresh_token: d.refresh_token || sess.refresh_token, expires_at: exp, email: (d.user && d.user.email) || sess.email || '' });
-            return sess.access_token;
-          });
-      }
-      function validToken() {
-        if (!sess || !sess.access_token) { return Promise.reject(new Error('Not signed in')); }
-        if (sess.expires_at && (Number(sess.expires_at) - Math.floor(Date.now() / 1000)) <= 90 && sess.refresh_token) { return sbRefresh(); }
-        return Promise.resolve(sess.access_token);
-      }
-      function writeRow(tok, payload) {
-        return fetch(sbBase() + '/rest/v1/' + SB_TABLE + '?id=eq.' + SB_ROW_ID, {
-          method: 'PATCH', mode: 'cors',
-          headers: { 'apikey': sbKey(), 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
-          body: JSON.stringify(payload)
-        }).then(function (r) {
-          if (r.status === 401 || r.status === 403) { var ae = new Error('AUTH_' + r.status); ae.auth = true; throw ae; }
-          if (!r.ok) { throw new Error('HTTP ' + r.status); }
-          return r.json();
-        }).then(function (rows) {
-          if (Array.isArray(rows) && rows.length) { return rows; }
-          return fetch(sbBase() + '/rest/v1/' + SB_TABLE, {
-            method: 'POST', mode: 'cors',
-            headers: { 'apikey': sbKey(), 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=representation' },
-            body: JSON.stringify(payload)
-          }).then(function (pr) { if (!pr.ok) { throw new Error('POST ' + pr.status); } return pr.json(); });
-        });
-      }
-      function sbPush(manual) {
-        if (!sess || !sess.access_token) { if (manual) { toast('Sign in first'); } return; }
-        if (pushing) { pushQueued = true; return; }
-        pushing = true; ui.syncing = true; ui.syncErr = false; renderSyncPill();
-        var pl = buildPayload();
-        validToken().then(function (t) { return writeRow(t, pl); })
-          .catch(function (err) {
-            if (err && err.auth && sess && sess.refresh_token) { return sbRefresh().then(function (nt) { return writeRow(nt, pl); }); }
-            throw err;
-          })
-          .then(function () {
-            ui.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            ui.syncErr = false; ui.syncMsg = 'Synced @ ' + ui.lastSync;
-            if (manual) { toast('Pushed live!'); }
-          }, function (err) {
-            ui.syncErr = true; ui.syncMsg = 'Push ERR: ' + (err && err.message ? err.message : 'Failed');
-            if (manual) { toast(ui.syncMsg); }
-          })
-          .then(function () {
-            pushing = false; ui.syncing = false; renderSyncPill(); renderSyncCard();
-            if (pushQueued) { pushQueued = false; schedPush(150); }
-          });
-      }
-      function schedPush(ms) {
-        if (ui.clean || !state.autoPush || !sess || !sess.access_token) { return; }
-        if (timers.push) { clearTimeout(timers.push); }
-        timers.push = setTimeout(function () { timers.push = null; sbPush(false); }, ms || 150);
-      }
-      function sbSignIn(email, pw) {
-        if (!email || !pw) { toast('Enter email & password'); return; }
-        ui.syncing = true; ui.syncErr = false; ui.syncMsg = 'Signing in...'; renderSyncPill(); renderSyncCard();
-        fetch(sbBase() + '/auth/v1/token?grant_type=password', {
-          method: 'POST', mode: 'cors',
-          headers: { 'apikey': sbKey(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, password: pw })
-        }).then(function (r) { if (!r.ok) { throw new Error('Invalid login (HTTP ' + r.status + ')'); } return r.json(); })
-          .then(function (d) {
-            if (!d || !d.access_token) { throw new Error('No token'); }
-            var exp = d.expires_at ? Number(d.expires_at) : (Math.floor(Date.now() / 1000) + (Number(d.expires_in) || 3600));
-            saveSess({ access_token: d.access_token, refresh_token: d.refresh_token || '', expires_at: exp, email: (d.user && d.user.email) || email });
-            ui.syncing = false; ui.syncErr = false; ui.syncMsg = 'Signed in'; toast('Live Sync ON!');
-            renderSyncPill(); renderSyncCard();
-            if (state.autoPush) { sbPush(false); }
-          }, function (err) {
-            ui.syncing = false; ui.syncErr = true; ui.syncMsg = err && err.message ? err.message : 'Sign-in failed';
-            toast(ui.syncMsg); renderSyncPill(); renderSyncCard();
-          });
-      }
-
-      /* ---- CRITICAL FIX #2: AUTO W/L ON ANY RR CHANGE ---- */
-      function applyDelta(delta, forcedRes) {
-        ensureToday();
-        var d = parseInt(delta, 10) || 0;
-        var res = forcedRes || (d > 0 ? 'WIN' : (d < 0 ? 'LOSS' : 'DRAW'));
-        if (forcedRes === 'WIN' || (!forcedRes && state.autoWL && d > 0)) { state.wins += 1; }
-        else if (forcedRes === 'LOSS' || (!forcedRes && state.autoWL && d < 0)) { state.losses += 1; }
-        state.todayRR = (parseInt(state.todayRR, 10) || 0) + d;
-
-        var oR = state.rank, oD = state.division, oL = rLbl(oR, oD), nRR = Number(state.rr || 0) + d;
-        if (state.rank === 'UNRANKED') { state.rr = Math.max(0, Math.min(100, nRR)); }
-        else if (uncapped(state.rank)) {
-          while (nRR < 0) {
-            if (state.rank === 'RADIANT') { state.rank = 'IMMORTAL'; state.division = 4; nRR += 100; }
-            else if (state.division > 1) { state.division -= 1; nRR += 100; }
-            else { state.rank = 'ASCENDANT'; state.division = 4; nRR += 100; break; }
-          }
-          state.rr = Math.max(0, nRR);
-        } else {
-          var ri = RANKS.indexOf(state.rank);
-          while (nRR >= 100) {
-            nRR -= 100;
-            if (state.division < 4) { state.division += 1; }
-            else if (ri < RANKS.indexOf('RADIANT')) { ri += 1; state.rank = RANKS[ri]; state.division = maxDiv(state.rank) ? 1 : 0; if (state.rank === 'RADIANT') { break; } }
-            else { nRR = 100; break; }
-          }
-          while (nRR < 0) {
-            if (state.division > 1) { state.division -= 1; nRR += 100; }
-            else if (ri > RANKS.indexOf('IRON')) { ri -= 1; state.rank = RANKS[ri]; state.division = 4; nRR += 100; }
-            else { nRR = 0; break; }
-          }
-          state.rr = nRR;
-        }
-        state.division = clampDiv(state.rank, state.division);
-        committedRR = state.rr;
-
-        var pro = RANKS.indexOf(state.rank) > RANKS.indexOf(oR) || (state.rank === oR && state.division > oD);
-        var dem = RANKS.indexOf(state.rank) < RANKS.indexOf(oR) || (state.rank === oR && state.division < oD);
-        state.history.unshift({
-          res: res, d: d, rank: state.rank, div: state.division, rr: state.rr,
-          from: oL, to: rLbl(state.rank, state.division), date: todayStr(),
-          ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
-        if (state.history.length > 50) { state.history.length = 50; }
-        ui.lastAppliedSig = stateSig();
-        saveState(); renderAll(); schedPush(150);
-        if (pro) { flash('f-promo'); } else if (dem) { flash('f-demo'); }
-        toast(res + ' (' + (d >= 0 ? '+' : '') + d + ' RR)');
-      }
-      function commitDirectRR(newVal) {
-        ensureToday();
-        var n = parseInt(newVal, 10);
-        if (isNaN(n)) { n = committedRR; }
-        n = uncapped(state.rank) ? Math.max(0, n) : Math.max(0, Math.min(100, n));
-        var diff = n - Number(committedRR || 0);
-        state.rr = n;
-        committedRR = n;
-        if (diff !== 0) {
-          state.todayRR = (parseInt(state.todayRR, 10) || 0) + diff;
-          if (state.autoWL) {
-            if (diff > 0) { state.wins += 1; }
-            else if (diff < 0) { state.losses += 1; }
-          }
-          var rl = rLbl(state.rank, state.division);
-          state.history.unshift({
-            res: diff > 0 ? 'WIN' : 'LOSS', d: diff, rank: state.rank, div: state.division, rr: state.rr,
-            from: rl, to: rl, date: todayStr(),
-            ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          });
-          if (state.history.length > 50) { state.history.length = 50; }
-          toast((diff > 0 ? '+' : '') + diff + ' RR' + (state.autoWL ? (diff > 0 ? ' (+1W)' : ' (+1L)') : ''));
-        }
-        ui.lastAppliedSig = stateSig();
-        saveState(); renderAll(); schedPush(150);
-      }
-
-      /* ---- TIMERS ---- */
-      function setupRot() {
-        if (timers.rot) { clearInterval(timers.rot); timers.rot = null; }
-        ui.lastRotKey = rotKey();
-        if (!state.socialShow || state.socialPlatform === 'none' || !state.socialAutoRotate || state.socialRotateList.length <= 1) { return; }
-        timers.rot = setInterval(function () {
-          var l = state.socialRotateList, i = l.indexOf(state.socialPlatform);
-          state.socialPlatform = l[(i + 1) % l.length];
-          if (ui.clean) { updatePillWidget(pills.clean); }
-          else {
-            if (pills.preview) { updatePillWidget(pills.preview); }
-            if (pills.fs) { updatePillWidget(pills.fs); }
-            renderSocial();
-          }
-        }, Math.max(2, parseInt(state.socialRotateSec, 10) || 6) * 1000);
-      }
-      function stopPoll() { if (timers.poll) { clearTimeout(timers.poll); timers.poll = null; } }
-      function nextPoll() {
-        stopPoll();
-        if (!ui.clean && !ui.fs) { return; }
-        timers.poll = setTimeout(function () {
-          timers.poll = null;
-          if (!ui.clean && !ui.fs) { return; }
-          sbPull(true, nextPoll);
-        }, 2000);
-      }
-
-      /* ---- DASHBOARD RENDERERS ---- */
-      function renderSyncPill() {
-        if (!els.sPill) { return; }
-        clr(els.sPill);
-        var ok = !!(sess && sess.access_token);
-        els.sPill.className = 'sync-pill ' + (ui.syncing ? 'busy' : (ui.syncErr ? 'err' : (ok && state.autoPush ? 'on' : '')));
-        els.sPill.appendChild(el('span', 'dot'));
-        els.sPill.appendChild(el('span', '', ui.syncing ? 'SYNCING...' : (ui.syncErr ? 'ERR' : (ok && state.autoPush ? 'LIVE SYNC ON' : (ok ? 'MANUAL SYNC' : 'LOGIN TO SYNC')))));
-      }
-      function renderHero() {
-        if (!els.hero) { return; }
-        clr(els.hero);
-        var cd = clampDiv(state.rank, state.division), rc = rCol(state.rank);
-        els.hero.appendChild(rankIcon(state.rank, cd, 66, false));
-        var inf = el('div', 'f1');
-        var top = el('div', 'row'); top.style.justifyContent = 'space-between';
-        var pl = el('span', 'font-d'); pl.style.display = 'inline-flex'; pl.style.alignItems = 'center'; pl.style.gap = '4px'; pl.style.fontWeight = '700';
-        pl.appendChild(crownSvg()); pl.appendChild(el('span', '', (state.playerName || 'JAATOG').toUpperCase()));
-        top.appendChild(pl); inf.appendChild(top);
-        var rt = el('div', 'hero-rank', rLbl(state.rank, cd)); rt.style.color = rc; inf.appendChild(rt);
-        var sub = el('div', 'row'); sub.style.justifyContent = 'space-between'; sub.style.marginBottom = '6px'; sub.style.fontWeight = '700';
-        sub.appendChild(el('span', '', state.rr + ' RR'));
-        var wls = el('div', ''); wls.style.textAlign = 'right';
-        var wln = el('div', ''); wln.appendChild(el('span', 'c-win', state.wins + 'W')); wln.appendChild(el('span', 'muted', ' · ')); wln.appendChild(el('span', 'c-loss', state.losses + 'L'));
-        wls.appendChild(wln);
-        if (state.showTodayRR) { wls.appendChild(el('div', clsTRR(state.todayRR), fmtTRR(state.todayRR))); }
-        sub.appendChild(wls); inf.appendChild(sub);
-        var tr = el('div', 'p-track'), fl = el('div', 'p-fill');
-        fl.style.width = (uncapped(state.rank) ? Math.min(100, (state.rr % 100) || (state.rr > 0 ? 100 : 0)) : Math.min(100, state.rr)) + '%';
-        fl.style.backgroundColor = rc; tr.appendChild(fl); inf.appendChild(tr);
-
-        /* Compact manual W/L adjusters */
-        var wlr = el('div', 'row mt'); wlr.style.justifyContent = 'space-between';
-        var wg = el('div', 'row'); wg.style.gap = '4px';
-        wg.appendChild(el('span', 'lbl', 'W'));
-        var wm = el('button', 'chip sm-btn', '-'); wm.type = 'button'; wm.addEventListener('click', function () { state.wins = Math.max(0, state.wins - 1); saveState(); renderAll(); schedPush(150); });
-        var wp = el('button', 'chip sm-btn on-win', '+'); wp.type = 'button'; wp.addEventListener('click', function () { state.wins += 1; saveState(); renderAll(); schedPush(150); });
-        wg.appendChild(wm); wg.appendChild(wp);
-        var lg = el('div', 'row'); lg.style.gap = '4px';
-        lg.appendChild(el('span', 'lbl', 'L'));
-        var lm = el('button', 'chip sm-btn', '-'); lm.type = 'button'; lm.addEventListener('click', function () { state.losses = Math.max(0, state.losses - 1); saveState(); renderAll(); schedPush(150); });
-        var lp = el('button', 'chip sm-btn on', '+'); lp.type = 'button'; lp.addEventListener('click', function () { state.losses += 1; saveState(); renderAll(); schedPush(150); });
-        lg.appendChild(lm); lg.appendChild(lp);
-        wlr.appendChild(wg); wlr.appendChild(lg); inf.appendChild(wlr);
-        els.hero.appendChild(inf);
-      }
-      function renderPreview() {
-        if (els.stage) {
-          els.stage.className = 'stage bg-' + state.previewBg;
-          if (!pills.preview) { clr(els.stage); pills.preview = createPillWidget(els.stage); }
-          updatePillWidget(pills.preview);
-        }
-        if (els.scVal) { els.scVal.textContent = state.autoScale ? ('Auto (Cap ' + state.scale + '%)') : (state.scale + '%'); }
-        if (els.scSl) { els.scSl.value = String(state.scale); }
-        if (els.asBtn) { els.asBtn.textContent = 'Auto-Fit Scale (StreamChamp): ' + (state.autoScale ? 'ON' : 'OFF'); els.asBtn.className = (state.autoScale ? 'btn-win' : 'chip') + ' wf mt'; }
-        if (els.bgRow) {
-          clr(els.bgRow);
-          ['grid', 'dark', 'chroma', 'transp'].forEach(function (bg) {
-            var b = el('button', 'chip f1' + (state.previewBg === bg ? ' on' : ''), bg.toUpperCase()); b.type = 'button';
-            b.addEventListener('click', function () { state.previewBg = bg; saveState(); renderPreview(); });
-            els.bgRow.appendChild(b);
-          });
-        }
-        var fs = document.getElementById('fsOv');
-        if (fs) {
-          if (ui.fs && !ui.clean) {
-            fs.className = 'fs-ov bg-' + state.previewBg;
-            if (!pills.fs) {
-              clr(fs);
-              var bar = el('div', 'fs-bar');
-              var ex = el('button', 'btn-red', '← Exit'); ex.type = 'button';
-              ex.addEventListener('click', function () { ui.fs = false; document.body.classList.remove('fs-open'); stopPoll(); pills.fs = null; renderPreview(); });
-              bar.appendChild(ex);
-              ['grid', 'dark', 'chroma', 'transp'].forEach(function (bg) {
-                var b = el('button', 'chip', bg.toUpperCase()); b.type = 'button';
-                b.addEventListener('click', function () { state.previewBg = bg; saveState(); renderPreview(); });
-                bar.appendChild(b);
-              });
-              fs.appendChild(bar);
-              pills.fs = createPillWidget(fs);
-            }
-            updatePillWidget(pills.fs);
-          } else { fs.classList.add('hidden'); if (pills.fs) { clr(fs); pills.fs = null; } }
-        }
-        schedScale();
-      }
-      function renderSyncCard() {
-        if (!els.syncBody) { return; }
-        clr(els.syncBody);
-        var ok = !!(sess && sess.access_token);
-        if (!ok) {
-          els.syncBody.appendChild(el('div', 'help mb', 'Ek baar sign in karo, phir har Win/Loss/RR/Setting apne aap StreamChamp overlay par 2 sec mein bina blink hue update hogi.'));
-          var em = el('input'); em.type = 'email'; em.placeholder = 'Supabase Email'; em.autocomplete = 'username';
-          var pw = el('input', 'mt'); pw.type = 'password'; pw.placeholder = 'Password'; pw.autocomplete = 'current-password';
-          var sb = el('button', 'btn-red wf mt', ui.syncing ? 'Signing In...' : 'Sign In & Enable Auto-Sync'); sb.type = 'button'; sb.disabled = ui.syncing;
-          sb.addEventListener('click', function () { sbSignIn(em.value.trim(), pw.value); });
-          els.syncBody.appendChild(em); els.syncBody.appendChild(pw); els.syncBody.appendChild(sb);
-          if (ui.syncMsg && ui.syncMsg !== 'Ready') { els.syncBody.appendChild(el('div', 'help mt', 'Status: ' + ui.syncMsg)); }
-        } else {
-          var tb = el('div', 'tbox'), tm = el('div', 'f1');
-          tm.appendChild(el('div', '', 'Signed in: ' + (sess.email || 'Authorized')));
-          tm.appendChild(el('div', 'help', ui.syncMsg));
-          var ap = el('button', 'tpill ' + (state.autoPush ? 'btn-win' : 'chip'), state.autoPush ? 'AUTO ON' : 'AUTO OFF'); ap.type = 'button';
-          ap.addEventListener('click', function () { state.autoPush = !state.autoPush; saveState(); renderSyncPill(); renderSyncCard(); });
-          tb.appendChild(tm); tb.appendChild(ap); els.syncBody.appendChild(tb);
-
-          var g = el('div', 'g3 mt');
-          var p1 = el('button', 'btn-red', 'Push Now'); p1.type = 'button'; p1.addEventListener('click', function () { sbPush(true); });
-          var p2 = el('button', 'chip', 'Pull Now'); p2.type = 'button'; p2.addEventListener('click', function () { sbPull(false, function () { toast('Pulled'); }); });
-          var p3 = el('button', 'chip', 'Sign Out'); p3.type = 'button'; p3.addEventListener('click', function () { saveSess(null); ui.syncMsg = 'Signed out'; ui.syncErr = false; renderSyncPill(); renderSyncCard(); toast('Signed out'); });
-          g.appendChild(p1); g.appendChild(p2); g.appendChild(p3); els.syncBody.appendChild(g);
-        }
-        var ab = el('button', 'chip wf mt', ui.advSb ? 'Hide Advanced Settings' : 'Advanced Settings'); ab.type = 'button';
-        ab.addEventListener('click', function () { ui.advSb = !ui.advSb; renderSyncCard(); });
-        els.syncBody.appendChild(ab);
-        if (ui.advSb) {
-          els.syncBody.appendChild(el('div', 'div'));
-          els.syncBody.appendChild(el('label', 'lbl', 'Supabase Project URL'));
-          var uI = el('input'); uI.type = 'url'; uI.value = state.sbUrl || SB_DEFAULT_URL; els.syncBody.appendChild(uI);
-          els.syncBody.appendChild(el('label', 'lbl mt', 'Publishable Key'));
-          var kI = el('input'); kI.type = 'text'; kI.value = state.sbKey || SB_DEFAULT_KEY; els.syncBody.appendChild(kI);
-          var sv = el('button', 'chip on wf mt', 'Save Settings'); sv.type = 'button';
-          sv.addEventListener('click', function () { state.sbUrl = uI.value.trim() || SB_DEFAULT_URL; state.sbKey = kI.value.trim() || SB_DEFAULT_KEY; saveState(); toast('Saved'); });
-          els.syncBody.appendChild(sv);
-        }
-      }
-      function renderToggles() {
-        if (!els.togs) { return; }
-        clr(els.togs);
-        [
-          { t: 'Auto W/L on RR Change', v: state.autoWL, fn: function () { state.autoWL = !state.autoWL; } },
-          { t: 'Show Division Number (1/2/3/4)', v: state.showDiv, fn: function () { state.showDiv = !state.showDiv; } },
-          { t: 'Division Corner Badge (I–IV)', v: state.divBadge, fn: function () { state.divBadge = !state.divBadge; } },
-          { t: 'Show Today RR (+/-)', v: state.showTodayRR, fn: function () { state.showTodayRR = !state.showTodayRR; } }
-        ].forEach(function (it, idx) {
-          var box = el('div', 'tbox' + (idx ? ' mt' : ''));
-          box.appendChild(el('div', 'f1', it.t));
-          var b = el('button', 'tpill ' + (it.v ? 'btn-win' : 'chip'), it.v ? 'ON' : 'OFF'); b.type = 'button';
-          b.addEventListener('click', function () { it.fn(); saveState(); renderAll(); schedPush(150); });
-          box.appendChild(b); els.togs.appendChild(box);
-        });
-      }
-      function renderPicker() {
-        if (!els.rGrid || !els.dGrid) { return; }
-        state.division = clampDiv(state.rank, state.division);
-        clr(els.rGrid);
-        RANKS.forEach(function (r) {
-          var on = state.rank === r, b = el('button', 'pbtn' + (on ? ' on' : '')); b.type = 'button';
-          if (on) { b.style.borderColor = rCol(r); }
-          b.appendChild(rankIcon(r, maxDiv(r) ? (on ? state.division : 1) : 0, 24, true));
-          var l = el('span', 'font-d', r.slice(0, 5)); l.style.fontSize = '8.5px'; b.appendChild(l);
-          b.addEventListener('click', function () { state.rank = r; state.division = clampDiv(r, state.division || 1); if (!uncapped(r) && state.rr > 100) { state.rr = 100; } committedRR = state.rr; saveState(); renderAll(); schedPush(150); });
-          els.rGrid.appendChild(b);
-        });
-        clr(els.dGrid);
-        var dis = maxDiv(state.rank) === 0;
-        [1, 2, 3, 4].forEach(function (d) {
-          var on = !dis && state.division === d, b = el('button', 'pbtn' + (on ? ' on' : '')); b.type = 'button'; b.disabled = dis;
-          if (on) { b.style.borderColor = rCol(state.rank); }
-          b.appendChild(rankIcon(state.rank, dis ? 0 : d, 22, true));
-          var l = el('span', 'font-d', 'DIV ' + d); l.style.fontSize = '8.5px'; b.appendChild(l);
-          b.addEventListener('click', function () { if (dis) { return; } state.division = d; saveState(); renderAll(); schedPush(150); });
-          els.dGrid.appendChild(b);
-        });
-        if (els.rrSl) { els.rrSl.max = uncapped(state.rank) ? '500' : '100'; els.rrSl.value = String(state.rr); }
-        if (els.rrIn && document.activeElement !== els.rrIn) { els.rrIn.value = String(state.rr); }
-        if (els.dIn && document.activeElement !== els.dIn) { els.dIn.value = String(state.rrDelta); }
-        if (els.pIn && document.activeElement !== els.pIn) { els.pIn.value = state.playerName; }
-      }
-      function renderGlow() {
-        if (!els.glow) { return; }
-        clr(els.glow);
-        var tb = el('button', (state.glowEnabled ? 'btn-red' : 'chip') + ' wf', 'Glow Effect: ' + (state.glowEnabled ? 'ON' : 'OFF')); tb.type = 'button';
-        tb.addEventListener('click', function () { state.glowEnabled = !state.glowEnabled; saveState(); renderGlow(); renderPreview(); schedPush(150); });
-        els.glow.appendChild(tb);
-        var r = el('div', 'row mt'); r.appendChild(el('span', 'lbl', 'Intensity'));
-        var vl = el('span', 'font-d', state.glowIntensity + '%'); vl.style.marginLeft = 'auto'; vl.style.fontSize = '12px'; r.appendChild(vl);
-        els.glow.appendChild(r);
-        var sl = el('input'); sl.type = 'range'; sl.min = '0'; sl.max = '100'; sl.value = String(state.glowIntensity);
-        sl.addEventListener('input', function () { state.glowIntensity = parseInt(sl.value, 10) || 0; vl.textContent = state.glowIntensity + '%'; saveState(); renderPreview(); schedPush(350); });
-        els.glow.appendChild(sl);
-        var cg = el('div', 'g5 mt');
-        GCOLS.forEach(function (gc) {
-          var on = state.glowColor === gc.id, b = el('button', 'chip' + (on ? ' on' : ''), gc.l); b.type = 'button'; b.style.fontSize = '10px';
-          if (on) { b.style.borderColor = gc.h || rCol(state.rank); }
-          b.addEventListener('click', function () { state.glowColor = gc.id; saveState(); renderGlow(); renderPreview(); schedPush(150); });
-          cg.appendChild(b);
-        });
-        els.glow.appendChild(cg);
-        var bk = el('button', (state.glowBlink ? 'btn-win' : 'chip') + ' wf mt', 'Glow Halo Pulse: ' + (state.glowBlink ? 'ON' : 'OFF')); bk.type = 'button';
-        bk.addEventListener('click', function () { state.glowBlink = !state.glowBlink; saveState(); renderGlow(); renderPreview(); schedPush(150); });
-        els.glow.appendChild(bk);
-        var sp = el('div', 'g3 mt');
-        [{ id: 'slow', l: 'Slow (3s)' }, { id: 'normal', l: 'Normal (1.8s)' }, { id: 'fast', l: 'Fast (0.9s)' }].forEach(function (s) {
-          var b = el('button', 'chip' + (state.glowBlinkSpeed === s.id ? ' on' : ''), s.l); b.type = 'button'; b.style.fontSize = '10px'; b.disabled = !state.glowBlink;
-          b.addEventListener('click', function () { state.glowBlinkSpeed = s.id; saveState(); renderGlow(); renderPreview(); schedPush(150); });
-          sp.appendChild(b);
-        });
-        els.glow.appendChild(sp);
-      }
-      function renderSocial() {
-        if (!els.soc) { return; }
-        clr(els.soc);
-        var on = state.socialShow && state.socialPlatform !== 'none';
-        var st = el('button', (on ? 'btn-win' : 'chip') + ' wf', 'Show Social Badge: ' + (on ? 'ON' : 'OFF')); st.type = 'button';
-        st.addEventListener('click', function () { state.socialShow = !on; if (state.socialShow && state.socialPlatform === 'none') { state.socialPlatform = state.socialRotateList[0] || 'youtube'; } saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
-        els.soc.appendChild(st);
-        var pg = el('div', 'g3 mt');
-        SOCIALS.forEach(function (p) {
-          var b = el('button', 'chip' + (on && state.socialPlatform === p.id ? ' on' : '')); b.type = 'button';
-          b.appendChild(socSvg(p.id, 13)); b.appendChild(el('span', '', p.l));
-          b.addEventListener('click', function () { state.socialShow = true; state.socialPlatform = p.id; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
-          pg.appendChild(b);
-        });
-        var nb = el('button', 'chip' + (!on ? ' on' : ''), 'None'); nb.type = 'button';
-        nb.addEventListener('click', function () { state.socialShow = false; state.socialPlatform = 'none'; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
-        pg.appendChild(nb); els.soc.appendChild(pg);
-
-        var pr = el('div', 'g2 mt');
-        ['inline', 'bottom'].forEach(function (pos) {
-          var b = el('button', 'chip' + (state.socialPos === pos ? ' on' : ''), pos === 'inline' ? 'Inline' : 'Bottom Strip'); b.type = 'button';
-          b.addEventListener('click', function () { state.socialPos = pos; saveState(); renderSocial(); renderPreview(); schedPush(150); });
-          pr.appendChild(b);
-        });
-        els.soc.appendChild(pr);
-
-        var rb = el('button', 'chip wf mt' + (state.socialAutoRotate ? ' on-win' : ''), 'Auto-Rotate: ' + (state.socialAutoRotate ? 'ON' : 'OFF')); rb.type = 'button';
-        rb.addEventListener('click', function () { state.socialAutoRotate = !state.socialAutoRotate; saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); });
-        els.soc.appendChild(rb);
-        var sr = el('div', 'g4 mt');
-        [4, 6, 8, 10].forEach(function (sec) {
-          var b = el('button', 'chip' + (state.socialRotateSec === sec ? ' on' : ''), sec + 's'); b.type = 'button';
-          b.addEventListener('click', function () { state.socialRotateSec = sec; saveState(); setupRot(); renderSocial(); schedPush(150); });
-          sr.appendChild(b);
-        });
-        els.soc.appendChild(sr);
-
-        els.soc.appendChild(el('div', 'div'));
-        var hr = el('div', 'row mb'); hr.appendChild(el('span', 'lbl f1', 'Handles & Rotation'));
-        var rst = el('button', 'chip', 'Reset'); rst.type = 'button'; rst.style.minHeight = '28px';
-        rst.addEventListener('click', function () {
-          SOCIALS.forEach(function (p) { state.socialHandles[p.id] = p.d; });
-          state.socialRotateList = ['youtube', 'instagram', 'kick'];
-          saveState(); setupRot(); renderSocial(); renderPreview(); schedPush(150); toast('Handles reset');
-        });
-        hr.appendChild(rst); els.soc.appendChild(hr);
-
-        SOCIALS.forEach(function (p) {
-          var row = el('div', 'hrow mb'), pt = el('div', 'hplat');
-          pt.appendChild(socSvg(p.id, 13)); pt.appendChild(el('span', '', p.l)); row.appendChild(pt);
-          var inp = el('input', 'f1'); inp.type = 'text'; inp.style.minHeight = '34px'; inp.style.fontSize = '12px';
-          inp.value = state.socialHandles[p.id] || '';
-          inp.addEventListener('input', function () { state.socialHandles[p.id] = inp.value; saveState(); renderPreview(); schedPush(350); });
-          row.appendChild(inp);
-          var sel = state.socialRotateList.indexOf(p.id) !== -1;
-          var rbt = el('button', 'chip' + (sel ? ' on-win' : ''), sel ? 'Rot ON' : 'Rot OFF'); rbt.type = 'button'; rbt.style.minHeight = '34px'; rbt.style.fontSize = '10px';
-          rbt.addEventListener('click', function () {
-            var idx = state.socialRotateList.indexOf(p.id);
-            if (idx !== -1) { if (state.socialRotateList.length <= 1) { toast('Keep at least 1'); return; } state.socialRotateList.splice(idx, 1); }
-            else { state.socialRotateList.push(p.id); }
-            saveState(); setupRot(); renderSocial(); schedPush(150);
-          });
-          row.appendChild(rbt); els.soc.appendChild(row);
-        });
-      }
-      function renderStats() {
-        if (!els.kpis || !els.hList) { return; }
-        clr(els.kpis);
-        var tot = state.history.length, w = 0, net = 0;
-        state.history.forEach(function (h) { if (h.res === 'WIN') { w += 1; } net += Number(h.d || 0); });
-        [
-          { v: tot ? Math.round((w / tot) * 100) + '%' : '0%', l: 'WIN RATE', c: 'c-win' },
-          { v: (net >= 0 ? '+' : '') + net, l: 'NET RR', c: net >= 0 ? 'c-win' : 'c-loss' },
-          { v: String(tot), l: 'MATCHES', c: '' }
-        ].forEach(function (k) {
-          var b = el('div', 'kpi'), v = el('div', 'font-d ' + k.c, k.v); v.style.fontSize = '15px'; v.style.fontWeight = '700';
-          var l = el('div', 'lbl', k.l); l.style.margin = '2px 0 0'; b.appendChild(v); b.appendChild(l); els.kpis.appendChild(b);
-        });
-
-        /* Inline SVG RR Chart */
-        if (els.chart) {
-          clr(els.chart);
-          var pts = state.history.slice(0, 12).reverse();
-          if (pts.length >= 2) {
-            var W = 300, H = 64, P = 8, minV = 0, maxV = 100;
-            pts.forEach(function (p) { if (p.rr > maxV) { maxV = p.rr; } });
-            var svg = sEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: '64' });
-            var coords = pts.map(function (p, i) {
-              var x = P + (i / (pts.length - 1)) * (W - P * 2);
-              var y = H - P - ((p.rr - minV) / Math.max(1, maxV - minV)) * (H - P * 2);
-              return x.toFixed(1) + ',' + y.toFixed(1);
+          if (pushing) { pushQueued = true; return; }
+          pushing = true; ui.syncing = true; ui.syncErr = false; ui.syncMsg = 'SYNCING...'; renderHeader();
+          var body = JSON.stringify(buildPayload());
+          var hdrs = {
+            'apikey': sbKey(), 'Authorization': 'Bearer ' + sess.access_token,
+            'Content-Type': 'application/json', 'Prefer': 'return=representation'
+          };
+          try {
+            fetch(sbBase() + '/rest/v1/' + SB_TABLE + '?id=eq.' + SB_ROW_ID, {
+              method: 'PATCH', headers: hdrs, body: body
+            }).then(function (r) {
+              if ((r.status === 401 || r.status === 403) && !retried) {
+                pushing = false;
+                sbRefresh(function (ok) {
+                  if (ok) { sbPush(true); }
+                  else { ui.syncing = false; ui.syncErr = true; ui.syncMsg = 'AUTH ERR'; renderHeader(); }
+                });
+                return null;
+              }
+              if (!r.ok) { throw new Error('HTTP ' + r.status); }
+              return r.json();
+            }).then(function (rows) {
+              if (rows === null) { return; }
+              if (Array.isArray(rows) && rows.length === 0) {
+                hdrs.Prefer = 'resolution=merge-duplicates,return=representation';
+                return fetch(sbBase() + '/rest/v1/' + SB_TABLE, { method: 'POST', headers: hdrs, body: body });
+              }
+            }).then(function () {
+              pushing = false; ui.syncing = false; ui.syncErr = false; ui.lastSync = timeStr(); ui.syncMsg = 'LIVE SYNC ON';
+              renderHeader(); renderSbCard();
+              if (pushQueued) { pushQueued = false; sbPush(false); }
+            }).catch(function () {
+              pushing = false; ui.syncing = false; ui.syncErr = true; ui.syncMsg = 'SYNC ERR';
+              renderHeader(); renderSbCard();
             });
-            svg.appendChild(sEl('polyline', { points: coords.join(' '), fill: 'none', stroke: rCol(state.rank), 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-            els.chart.classList.remove('hidden'); els.chart.appendChild(svg);
-          } else { els.chart.classList.add('hidden'); }
+          } catch (e) { pushing = false; ui.syncing = false; }
+        }
+        function schedPush(ms) {
+          if (!state.autoPush || !sess || !sess.access_token) { return; }
+          if (timers.push) { clearTimeout(timers.push); }
+          timers.push = setTimeout(function () { timers.push = null; sbPush(false); }, ms || 250);
+        }
+        function sbSignIn(email, pass) {
+          if (!email || !pass) { toast('Enter email & password'); return; }
+          ui.syncing = true; ui.syncMsg = 'SIGNING IN...'; renderHeader();
+          try {
+            fetch(sbBase() + '/auth/v1/token?grant_type=password', {
+              method: 'POST',
+              headers: { 'apikey': sbKey(), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email, password: pass })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+              ui.syncing = false;
+              if (res.ok && res.d && res.d.access_token) {
+                sess = {
+                  access_token: res.d.access_token, refresh_token: res.d.refresh_token,
+                  expires_at: Math.floor(Date.now() / 1000) + (res.d.expires_in || 3600),
+                  email: (res.d.user && res.d.user.email) || email
+                };
+                saveSess(); ui.syncErr = false; ui.syncMsg = 'LIVE SYNC ON';
+                renderHeader(); renderSbCard(); sbPush(false); toast('Signed in & Live Sync ON!');
+              } else {
+                ui.syncErr = true; ui.syncMsg = 'LOGIN FAIL'; renderHeader();
+                toast((res.d && (res.d.error_description || res.d.msg)) || 'Invalid credentials');
+              }
+            }).catch(function () { ui.syncing = false; ui.syncErr = true; renderHeader(); toast('Network error'); });
+          } catch (e) { ui.syncing = false; }
         }
 
-        clr(els.hList);
-        if (ui.deleted) {
-          var ub = el('div', 'tbox mb'); ub.appendChild(el('span', '', 'Deleted ' + ui.deleted.it.res));
-          var u = el('button', 'chip on', 'Undo'); u.type = 'button'; u.style.minHeight = '30px';
-          u.addEventListener('click', function () {
-            state.history.splice(ui.deleted.idx, 0, ui.deleted.it);
-            if (ui.deleted.it.date === todayStr()) { state.todayRR += Number(ui.deleted.it.d || 0); }
-            ui.deleted = null; saveState(); renderAll(); schedPush(150);
-          });
-          ub.appendChild(u); els.hList.appendChild(ub);
+        /* Rotation */
+        function rotKey() { return (state.socialAutoRotate ? '1' : '0') + '|' + state.socialRotateSec + '|' + (state.socialRotateList || []).join(','); }
+        function setupRot() {
+          if (timers.rot) { clearInterval(timers.rot); timers.rot = null; }
+          ui.lastRotKey = rotKey();
+          if (!state.socialAutoRotate || !state.socialRotateList || state.socialRotateList.length < 2) { return; }
+          timers.rot = setInterval(function () {
+            var list = state.socialRotateList;
+            if (!list || list.length < 2) { return; }
+            var idx = list.indexOf(state.socialPlatform);
+            state.socialPlatform = list[(idx + 1) % list.length];
+            if (ui.clean) { updatePillWidget(pills.clean); }
+            else {
+              updatePillWidget(pills.preview);
+              if (ui.fs) { updatePillWidget(pills.fs); }
+            }
+          }, (parseInt(state.socialRotateSec, 10) || 6) * 1000);
         }
-        if (!state.history.length) { els.hList.appendChild(el('div', 'help', 'No matches logged yet.')); return; }
-        state.history.forEach(function (it, idx) {
-          var r = el('div', 'hitem');
-          r.appendChild(rankIcon(it.rank, it.div, 26, true));
-          var m = el('div', 'f1');
-          m.appendChild(el('div', '', it.res + ' · ' + it.from + ' → ' + it.to));
-          m.appendChild(el('div', 'help', it.rr + ' RR · ' + it.ts));
-          r.appendChild(m);
-          var dl = el('div', 'font-d ' + (it.d > 0 ? 'c-win' : (it.d < 0 ? 'c-loss' : 'muted')), (it.d > 0 ? '+' : '') + it.d); dl.style.fontWeight = '700';
-          r.appendChild(dl);
-          var x = el('button', 'chip', '×'); x.type = 'button'; x.style.minHeight = '30px';
-          x.addEventListener('click', function () {
-            ui.deleted = { it: it, idx: idx }; state.history.splice(idx, 1);
-            if (it.date === todayStr()) { state.todayRR -= Number(it.d || 0); }
-            saveState(); renderAll(); schedPush(150);
+
+        /* Match & RR Math */
+        function applyRRDelta(delta, resultLabel) {
+          if (state.todayDate !== todayStr()) { state.todayDate = todayStr(); state.todayRR = 0; state.wins = 0; state.losses = 0; }
+          var d = parseInt(delta, 10) || 0;
+          var res = resultLabel || (d > 0 ? 'WIN' : (d < 0 ? 'LOSS' : 'DRAW'));
+          var pro = false, dem = false;
+          var rIdx = RANKS.indexOf(state.rank);
+          var newRR = (parseInt(state.rr, 10) || 0) + d;
+
+          if (!uncapped(state.rank)) {
+            while (newRR >= 100) {
+              if (state.rank === 'UNRANKED') { state.rank = 'IRON'; state.division = 1; newRR -= 100; pro = true; }
+              else if (state.division < 4) { state.division += 1; newRR -= 100; pro = true; }
+              else if (rIdx < RANKS.length - 1) { rIdx += 1; state.rank = RANKS[rIdx]; state.division = clampDiv(state.rank, 1); newRR -= 100; pro = true; if (uncapped(state.rank)) { break; } }
+              else { newRR = 100; break; }
+            }
+            while (newRR < 0) {
+              if (state.division > 1) { state.division -= 1; newRR += 100; dem = true; }
+              else if (rIdx > 1) { rIdx -= 1; state.rank = RANKS[rIdx]; state.division = clampDiv(state.rank, 4); newRR += 100; dem = true; }
+              else { newRR = 0; break; }
+            }
+          } else {
+            if (newRR < 0) { newRR = 0; }
+          }
+          state.rr = Math.max(0, newRR);
+          committedRR = state.rr;
+          if (res === 'WIN') { state.wins += 1; }
+          else if (res === 'LOSS') { state.losses += 1; }
+          state.todayRR = (parseInt(state.todayRR, 10) || 0) + d;
+          state.history.unshift({ id: Date.now(), res: res, delta: d, rank: formatRankLabel(), rr: state.rr, time: timeStr() });
+          if (state.history.length > 50) { state.history.length = 50; }
+          if (pro || dem) {
+            var fid = Date.now();
+            state.lastFx = { type: pro ? 'promo' : 'demo', id: fid };
+            ui.lastPlayedFxId = fid;
+          }
+          ui.lastAppliedSig = stateSig(state);
+          saveState(); renderAll(); schedPush(150);
+          if (pro) { fireFx('promo', false, false); } else if (dem) { fireFx('demo', false, false); }
+          toast(res + ' (' + (d >= 0 ? '+' : '') + d + ' RR)');
+        }
+        function commitDirectRR(targetRR) {
+          var v = Math.max(0, parseInt(targetRR, 10) || 0);
+          if (!uncapped(state.rank) && v > 100) { v = 100; }
+          var diff = v - committedRR;
+          if (diff === 0) { state.rr = v; renderAll(); return; }
+          if (state.autoWL) {
+            state.rr = committedRR;
+            applyRRDelta(diff, diff > 0 ? 'WIN' : 'LOSS');
+          } else {
+            state.rr = v; committedRR = v;
+            ui.lastAppliedSig = stateSig(state);
+            saveState(); renderAll(); schedPush(200);
+          }
+        }
+
+        /* Clean Overlay Render */
+        function renderDbg() {
+          var dp = document.getElementById('dbgPill');
+          if (!dp) { return; }
+          if (!ui.clean || !ui.debug) { dp.classList.add('hidden'); return; }
+          dp.classList.remove('hidden');
+          dp.textContent = 'SYNC #' + ui.pollSeq + ' · ' + ui.pollStatus + ' · ' + (ui.pollTime || '--:--:--') + ' · ' + state.rank + ' ' + state.rr + 'RR';
+        }
+        function renderClean() {
+          var cs = document.getElementById('cleanStage'); if (!cs) { return; }
+          cs.classList.remove('hidden');
+          if (!pills.clean) { clr(cs); pills.clean = createPillWidget(cs); }
+          updatePillWidget(pills.clean);
+          updateScales(); renderDbg();
+        }
+
+        /* Dashboard Renderers */
+        function renderHeader() {
+          if (!els.syncPill) { return; }
+          els.syncPill.className = 'sync-pill' + (ui.syncing ? ' busy' : (ui.syncErr ? ' err' : (sess ? ' ok' : '')));
+          els.syncTxt.textContent = ui.syncing ? ui.syncMsg : (ui.syncErr ? ui.syncMsg : (sess ? 'LIVE SYNC ON' : 'LOGIN TO SYNC'));
+        }
+        function renderHero() {
+          clr(els.heroIcon);
+          var img = el('img'); img.style.cssText = 'width:50px;height:50px;object-fit:contain;';
+          var fb = makeShieldSvg(state.rank, 46);
+          if (state.iconMode === 'svg') { els.heroIcon.appendChild(fb); }
+          else {
+            img.src = getIconUrl(state.rank, state.division) + (ui.iconBust ? '?b=' + ui.iconBust : '');
+            img.addEventListener('error', function () { clr(els.heroIcon); els.heroIcon.appendChild(fb); });
+            els.heroIcon.appendChild(img);
+          }
+          if (document.activeElement !== els.nameInp) { els.nameInp.value = state.playerName; }
+          els.heroRank.textContent = formatRankLabel(); els.heroRank.style.color = rCol(state.rank);
+          els.heroRR.textContent = state.rr + ' RR';
+          els.heroW.textContent = state.wins + 'W'; els.heroL.textContent = state.losses + 'L';
+          var tr = parseInt(state.todayRR, 10) || 0;
+          els.heroTRR.textContent = 'Today: ' + (tr > 0 ? '+' : '') + tr + ' RR';
+          els.heroTRR.style.color = tr > 0 ? '#34d399' : (tr < 0 ? '#fb7185' : '#94a3b8');
+
+          els.autoWlBtn.className = 'chip ' + (state.autoWL ? 'on-win' : '');
+          els.autoWlBtn.textContent = 'Auto W/L on RR Change: ' + (state.autoWL ? 'ON' : 'OFF');
+
+          els.rrSlider.max = uncapped(state.rank) ? 500 : 100;
+          els.rrSlider.value = state.rr;
+          if (document.activeElement !== els.rrInp) { els.rrInp.value = state.rr; }
+
+          clr(els.rGrid);
+          RANKS.forEach(function (r) {
+            var on = state.rank === r, b = el('button', 'pbtn' + (on ? ' on' : '')); b.type = 'button';
+            if (on) { b.style.borderColor = rCol(r); }
+            var ic = el('img'); ic.style.cssText = 'width:22px;height:22px;object-fit:contain;';
+            ic.src = getIconUrl(r, 1);
+            ic.addEventListener('error', function () { ic.replaceWith(makeShieldSvg(r, 20)); });
+            b.appendChild(ic);
+            var lb = el('span', 'font-d', r.slice(0, 4)); lb.style.fontSize = '9px'; lb.style.color = rCol(r);
+            b.appendChild(lb);
+            b.addEventListener('click', function () {
+              var oI = RANKS.indexOf(state.rank), nI = RANKS.indexOf(r);
+              state.rank = r; state.division = clampDiv(r, state.division || 1);
+              if (!uncapped(r) && state.rr > 100) { state.rr = 100; }
+              committedRR = state.rr;
+              if (nI !== oI) {
+                var fid = Date.now();
+                state.lastFx = { type: nI > oI ? 'promo' : 'demo', id: fid };
+                ui.lastPlayedFxId = fid;
+              }
+              ui.lastAppliedSig = stateSig(state);
+              saveState(); renderAll(); schedPush(150);
+              if (nI > oI) { fireFx('promo', false, false); } else if (nI < oI) { fireFx('demo', false, false); }
+            });
+            els.rGrid.appendChild(b);
           });
-          r.appendChild(x); els.hList.appendChild(r);
-        });
-      }
-      function renderAll() {
-        if (ui.clean) { renderClean(); return; }
-        renderSyncPill(); renderHero(); renderPreview(); renderSyncCard(); renderToggles(); renderPicker(); renderGlow(); renderSocial(); renderStats();
-        if (els.pUrl) { els.pUrl.value = permUrl(); }
-      }
 
-      /* ---- BUILD DASHBOARD ---- */
-      function card(title) {
-        var c = el('section', 'card'), h = el('h2', 'card-h');
-        h.appendChild(el('span', 'bar')); h.appendChild(el('span', '', title)); c.appendChild(h); return c;
-      }
-      function buildDashboard() {
-        var app = document.getElementById('app'); clr(app);
-        var hd = el('header', 'top-bar'), br = el('div', 'brand');
-        br.appendChild(el('span', 'diamond'));
-        var bt = el('span', 'font-d', 'JAATOG TRACKER'); bt.style.fontWeight = '700'; bt.style.fontSize = '13px';
-        br.appendChild(bt); hd.appendChild(br);
-        var ha = el('div', 'row'); ha.style.gap = '6px';
-        els.sPill = el('span', 'sync-pill'); ha.appendChild(els.sPill);
-        var lb = el('button', 'btn-red', 'Launch Overlay'); lb.type = 'button'; lb.style.minHeight = '32px'; lb.style.fontSize = '11px';
-        lb.addEventListener('click', function () { ui.fs = true; document.body.classList.add('fs-open'); renderPreview(); sbPull(true, nextPoll); });
-        ha.appendChild(lb); hd.appendChild(ha); app.appendChild(hd);
-
-        els.hero = el('section', 'card hero'); app.appendChild(els.hero);
-
-        var mc = card('Quick Match & Rank Picker');
-        mc.appendChild(el('label', 'lbl', 'Player Name'));
-        els.pIn = el('input', 'mb'); els.pIn.type = 'text';
-        els.pIn.addEventListener('input', function () { state.playerName = els.pIn.value || 'JAATOG'; saveState(); renderHero(); renderPreview(); schedPush(350); });
-        mc.appendChild(els.pIn);
-
-        mc.appendChild(el('label', 'lbl', 'Quick RR Delta (Auto +1W / +1L)'));
-        var qg = el('div', 'g6 mb');
-        [15, 20, 25, -15, -18, -20].forEach(function (v) {
-          var b = el('button', 'chip ' + (v > 0 ? 'on-win' : 'on'), (v > 0 ? '+' : '') + v); b.type = 'button'; b.style.padding = '4px 2px';
-          b.addEventListener('click', function () { applyDelta(v, null); });
-          qg.appendChild(b);
-        });
-        mc.appendChild(qg);
-
-        mc.appendChild(el('label', 'lbl', 'Custom Match RR Amount'));
-        var dr = el('div', 'row mb');
-        els.dIn = el('input', 'f1'); els.dIn.type = 'number';
-        els.dIn.addEventListener('input', function () { var v = parseInt(els.dIn.value, 10); if (!isNaN(v)) { state.rrDelta = Math.abs(v); saveState(); } });
-        dr.appendChild(els.dIn); mc.appendChild(dr);
-
-        var ar = el('div', 'g3');
-        [['+ WIN', 'btn-win', 'WIN'], ['- LOSS', 'btn-loss', 'LOSS'], ['DRAW', 'chip', 'DRAW']].forEach(function (x) {
-          var b = el('button', x[1], x[0]); b.type = 'button';
-          b.addEventListener('click', function () {
-            var amt = Math.max(0, Math.abs(parseInt(state.rrDelta, 10) || 20));
-            applyDelta(x[2] === 'WIN' ? amt : (x[2] === 'LOSS' ? -amt : 0), x[2]);
+          clr(els.dGrid);
+          var dis = maxDiv(state.rank) === 0;
+          [1, 2, 3, 4].forEach(function (d) {
+            var on = !dis && state.division === d, b = el('button', 'chip' + (on ? ' on' : ''), 'DIV ' + d);
+            b.type = 'button'; b.disabled = dis;
+            b.addEventListener('click', function () {
+              if (dis) { return; }
+              var oD = state.division; state.division = d;
+              if (d !== oD) {
+                var fid = Date.now();
+                state.lastFx = { type: d > oD ? 'promo' : 'demo', id: fid };
+                ui.lastPlayedFxId = fid;
+              }
+              ui.lastAppliedSig = stateSig(state);
+              saveState(); renderAll(); schedPush(150);
+              if (d > oD) { fireFx('promo', false, false); } else if (d < oD) { fireFx('demo', false, false); }
+            });
+            els.dGrid.appendChild(b);
           });
-          ar.appendChild(b);
-        });
-        mc.appendChild(ar); mc.appendChild(el('div', 'div'));
 
-        mc.appendChild(el('label', 'lbl', 'Rank')); els.rGrid = el('div', 'g5'); mc.appendChild(els.rGrid);
-        mc.appendChild(el('label', 'lbl mt', 'Division (1-4)')); els.dGrid = el('div', 'g4'); mc.appendChild(els.dGrid);
-
-        mc.appendChild(el('label', 'lbl mt', 'RR Slider / Direct Input (Release or Apply = Auto W/L)'));
-        var rrr = el('div', 'row');
-        els.rrSl = el('input', 'f1'); els.rrSl.type = 'range'; els.rrSl.min = '0';
-        /* Live preview while dragging, commit W/L only on finger lift (change) */
-        els.rrSl.addEventListener('input', function () {
-          state.rr = parseInt(els.rrSl.value, 10) || 0;
-          if (els.rrIn) { els.rrIn.value = String(state.rr); }
-          renderHero(); renderPreview();
-        });
-        els.rrSl.addEventListener('change', function () { commitDirectRR(els.rrSl.value); });
-        els.rrIn = el('input'); els.rrIn.type = 'number'; els.rrIn.style.width = '68px';
-        els.rrIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { commitDirectRR(els.rrIn.value); els.rrIn.blur(); } });
-        els.rrIn.addEventListener('change', function () { commitDirectRR(els.rrIn.value); });
-        var apRR = el('button', 'chip on', 'Apply'); apRR.type = 'button';
-        apRR.addEventListener('click', function () { commitDirectRR(els.rrIn.value); });
-        rrr.appendChild(els.rrSl); rrr.appendChild(els.rrIn); rrr.appendChild(apRR); mc.appendChild(rrr);
-
-        var rt = el('button', 'chip wf mt', 'Reset Today W/L/RR'); rt.type = 'button';
-        rt.addEventListener('click', function () { state.wins = 0; state.losses = 0; state.todayRR = 0; state.todayDate = todayStr(); saveState(); renderAll(); schedPush(150); toast('Today reset'); });
-        mc.appendChild(rt); app.appendChild(mc);
-
-        var pc = card('Live Overlay Preview');
-        els.bgRow = el('div', 'row'); pc.appendChild(els.bgRow);
-        els.stage = el('div', 'stage'); pc.appendChild(els.stage);
-        var sr = el('div', 'row'); sr.appendChild(el('span', 'lbl', 'Scale'));
-        els.scVal = el('span', 'font-d'); els.scVal.style.marginLeft = 'auto'; els.scVal.style.fontSize = '12px'; sr.appendChild(els.scVal);
-        pc.appendChild(sr);
-        els.scSl = el('input'); els.scSl.type = 'range'; els.scSl.min = '60'; els.scSl.max = '140';
-        els.scSl.addEventListener('input', function () { state.scale = parseInt(els.scSl.value, 10) || 100; saveState(); renderPreview(); schedPush(350); });
-        pc.appendChild(els.scSl);
-        els.asBtn = el('button', 'btn-win wf mt'); els.asBtn.type = 'button';
-        els.asBtn.addEventListener('click', function () { state.autoScale = !state.autoScale; saveState(); renderPreview(); schedPush(150); });
-        pc.appendChild(els.asBtn);
-        var flr = el('div', 'g2 mt');
-        var fp = el('button', 'chip on-win', 'Test Promo Flash'); fp.type = 'button'; fp.addEventListener('click', function () { flash('f-promo'); });
-        var fd = el('button', 'chip on', 'Test Demo Flash'); fd.type = 'button'; fd.addEventListener('click', function () { flash('f-demo'); });
-        flr.appendChild(fp); flr.appendChild(fd); pc.appendChild(flr); app.appendChild(pc);
-
-        var sc = card('Live Cloud Sync (Supabase)'); els.syncBody = el('div'); sc.appendChild(els.syncBody); app.appendChild(sc);
-
-        var uc = card('Permanent StreamChamp Link');
-        els.pUrl = el('input'); els.pUrl.type = 'text'; els.pUrl.readOnly = true; els.pUrl.style.fontSize = '11px';
-        uc.appendChild(els.pUrl);
-        var cp = el('button', 'btn-red wf mt', 'Copy Permanent StreamChamp Link'); cp.type = 'button';
-        cp.addEventListener('click', function () { copyText(permUrl()); });
-        uc.appendChild(cp);
-        var db = el('button', 'chip wf mt', 'Open Debug Overlay (&debug=1)'); db.type = 'button';
-        db.addEventListener('click', function () { try { window.open(permUrl() + '&debug=1', '_blank', 'noopener'); } catch (e) { copyText(permUrl() + '&debug=1'); } });
-        uc.appendChild(db);
-        uc.appendChild(el('div', 'help mt', 'StreamChamp mein ye fixed link ek baar lagao — har 2 sec mein bina blink kiye auto-update hoga.'));
-        app.appendChild(uc);
-
-        var tc = card('Display & Auto W/L Toggles'); els.togs = el('div'); tc.appendChild(els.togs); app.appendChild(tc);
-        var gc = card('Glow Controls & Halo Pulse'); els.glow = el('div'); gc.appendChild(els.glow); app.appendChild(gc);
-        var socC = card('Social Badge & Per-Platform Handles'); els.soc = el('div'); socC.appendChild(els.soc); app.appendChild(socC);
-        var stc = card('Stats, RR Chart & Match History');
-        els.kpis = el('div', 'g3 mb'); stc.appendChild(els.kpis);
-        els.chart = el('div', 'chart-box hidden'); stc.appendChild(els.chart);
-        els.hList = el('div', 'hlist'); stc.appendChild(els.hList); app.appendChild(stc);
-      }
-
-      /* ---- BOOT ---- */
-      function init() {
-        try {
-          loadState(); loadSess();
-          var sp = new URLSearchParams(location.search);
-          if (sp.get('view') === 'overlay') { ui.clean = true; }
-          if (sp.get('debug') === '1') { ui.debug = true; }
-
-          window.addEventListener('error', function (e) { showErr(e && e.message ? e.message : 'Script error'); });
-          window.addEventListener('unhandledrejection', function (e) { showErr(e && e.reason ? (e.reason.message || e.reason) : 'Rejection'); });
-          window.addEventListener('resize', schedScale);
-          window.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && ui.fs) { ui.fs = false; document.body.classList.remove('fs-open'); stopPoll(); pills.fs = null; renderPreview(); }
+          els.tDiv.className = 'chip ' + (state.showDiv ? 'on-win' : '');
+          els.tDiv.textContent = 'Show Div (1-4): ' + (state.showDiv ? 'ON' : 'OFF');
+          els.tBadge.className = 'chip ' + (state.divBadge ? 'on-win' : '');
+          els.tBadge.textContent = 'Corner Badge: ' + (state.divBadge ? 'ON' : 'OFF');
+          els.tTrr.className = 'chip ' + (state.showTodayRR ? 'on-win' : '');
+          els.tTrr.textContent = 'Today RR: ' + (state.showTodayRR ? 'ON' : 'OFF');
+          els.tIcon.className = 'chip ' + (state.iconMode === 'png' ? 'on' : '');
+          els.tIcon.textContent = 'Icons: ' + (state.iconMode === 'png' ? 'Official PNG' : 'SVG Shield');
+        }
+        function renderPreview() {
+          els.prevStage.className = 'preview-stage bg-' + state.backdrop;
+          for (var k in els.bgBtns) {
+            if (Object.prototype.hasOwnProperty.call(els.bgBtns, k)) {
+              els.bgBtns[k].className = 'chip ' + (state.backdrop === k ? 'on' : '');
+            }
+          }
+          els.scaleSl.value = state.scale;
+          els.scaleLbl.textContent = state.autoScale ? ('Auto (Cap ' + state.scale + '%)') : (state.scale + '%');
+          els.autoScBtn.className = 'chip ' + (state.autoScale ? 'on-win' : '');
+          els.autoScBtn.textContent = 'Auto-Fit Scale (StreamChamp): ' + (state.autoScale ? 'ON' : 'OFF');
+          updatePillWidget(pills.preview);
+          if (ui.fs) { updatePillWidget(pills.fs); }
+          updateScales();
+        }
+        function renderSbCard() {
+          if (sess && sess.access_token) {
+            els.sbOut.classList.add('hidden'); els.sbIn.classList.remove('hidden');
+            els.sbEmailLbl.textContent = 'Signed in: ' + (sess.email || 'Admin');
+            els.sbSyncLbl.textContent = ui.lastSync ? ('Synced @ ' + ui.lastSync) : 'Ready to sync';
+            els.sbAutoBtn.className = 'chip ' + (state.autoPush ? 'on-win' : '');
+            els.sbAutoBtn.textContent = state.autoPush ? 'AUTO ON' : 'AUTO OFF';
+          } else {
+            els.sbIn.classList.add('hidden'); els.sbOut.classList.remove('hidden');
+          }
+          els.sbAdvBox.className = ui.advSb ? 'mt' : 'hidden';
+        }
+        function renderGlow() {
+          els.gOnBtn.className = 'chip ' + (state.glowEnabled ? 'on-win' : '');
+          els.gOnBtn.textContent = 'Glow Effect: ' + (state.glowEnabled ? 'ON' : 'OFF');
+          els.gIntSl.value = state.glowIntensity; els.gIntLbl.textContent = state.glowIntensity + '%';
+          GLOW_COLORS.forEach(function (gc) {
+            els.gColBtns[gc.id].className = 'chip ' + (state.glowColor === gc.id ? 'on' : '');
           });
+          els.gBlinkBtn.className = 'chip ' + (state.glowBlink ? 'on-win' : '');
+          els.gBlinkBtn.textContent = 'Glow Blink / Pulse: ' + (state.glowBlink ? 'ON' : 'OFF');
+          ['slow', 'normal', 'fast'].forEach(function (sp) {
+            els.gSpBtns[sp].className = 'chip ' + (state.glowBlinkSpeed === sp ? 'on' : '');
+          });
+        }
+        function renderSocials() {
+          els.sShowBtn.className = 'chip ' + (state.socialShow ? 'on-win' : '');
+          els.sShowBtn.textContent = 'Show Social: ' + (state.socialShow ? 'ON' : 'OFF');
+          els.sPosBtn.className = 'chip on';
+          els.sPosBtn.textContent = 'Pos: ' + (state.socialPos === 'bottom' ? 'Bottom Strip' : 'Inline');
+          els.sRotBtn.className = 'chip ' + (state.socialAutoRotate ? 'on-win' : '');
+          els.sRotBtn.textContent = 'Auto-Rotate: ' + (state.socialAutoRotate ? 'ON' : 'OFF');
+          [4, 6, 8, 10].forEach(function (sec) {
+            els.sSecBtns[sec].className = 'chip ' + (state.socialRotateSec === sec ? 'on' : '');
+          });
+          SOCIALS.forEach(function (sp) {
+            var r = els.sRows[sp.id];
+            r.selBtn.className = 'chip ' + (state.socialPlatform === sp.id ? 'on' : '');
+            if (document.activeElement !== r.inp) { r.inp.value = (state.socialHandles && state.socialHandles[sp.id]) || ''; }
+            var inRot = state.socialRotateList.indexOf(sp.id) !== -1;
+            r.rotBtn.className = 'chip ' + (inRot ? 'on-win' : '');
+            r.rotBtn.textContent = inRot ? 'Rot ON' : 'Rot OFF';
+          });
+        }
+        function renderStats() {
+          var tot = state.wins + state.losses;
+          var wr = tot > 0 ? Math.round((state.wins / tot) * 100) + '%' : '0%';
+          var tr = parseInt(state.todayRR, 10) || 0;
+          var streak = 0, stType = '';
+          for (var i = 0; i < state.history.length; i++) {
+            var hr = state.history[i].res;
+            if (hr === 'DRAW') { continue; }
+            if (!stType) { stType = hr; streak = 1; }
+            else if (hr === stType) { streak += 1; }
+            else { break; }
+          }
+          clr(els.kpis);
+          var ks = [
+            { l: 'Win Rate', v: wr, c: '#34d399' },
+            { l: 'Today RR', v: (tr > 0 ? '+' : '') + tr, c: tr > 0 ? '#34d399' : (tr < 0 ? '#fb7185' : '#cbd5e1') },
+            { l: 'Matches', v: String(tot), c: '#e2e8f0' },
+            { l: 'Streak', v: streak ? (streak + (stType === 'WIN' ? 'W' : 'L')) : '-', c: stType === 'WIN' ? '#34d399' : (stType === 'LOSS' ? '#fb7185' : '#94a3b8') }
+          ];
+          ks.forEach(function (k) {
+            var d = el('div', 'kpi'), v = el('div', 'kpi-v', k.v), l = el('div', 'kpi-l', k.l);
+            v.style.color = k.c; d.appendChild(v); d.appendChild(l); els.kpis.appendChild(d);
+          });
+
+          clr(els.chart);
+          if (state.history.length >= 2) {
+            els.chart.classList.remove('hidden');
+            var pts = state.history.slice(0, 15).reverse();
+            var s = svgEl('svg', { viewBox: '0 0 300 72', width: '100%', height: 72 });
+            var minV = 1000, maxV = -1000;
+            pts.forEach(function (p) { if (p.rr < minV) { minV = p.rr; } if (p.rr > maxV) { maxV = p.rr; } });
+            if (minV === maxV) { minV = Math.max(0, minV - 10); maxV += 10; }
+            var poly = [];
+            pts.forEach(function (p, idx) {
+              var x = 10 + (idx * (280 / Math.max(1, pts.length - 1)));
+              var y = 62 - ((p.rr - minV) / (maxV - minV)) * 50;
+              poly.push(x.toFixed(1) + ',' + y.toFixed(1));
+              s.appendChild(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3, fill: p.delta >= 0 ? '#34d399' : '#fb7185' }));
+            });
+            s.insertBefore(svgEl('polyline', { points: poly.join(' '), fill: 'none', stroke: '#22d3ee', 'stroke-width': 2 }), s.firstChild);
+            els.chart.appendChild(s);
+          } else {
+            els.chart.classList.add('hidden');
+          }
+
+          els.clrBtn.className = ui.confirmClear ? 'btn-amber' : 'chip';
+          els.clrBtn.textContent = ui.confirmClear ? 'Tap again to clear?' : 'Clear History';
+          els.rstBtn.className = ui.confirmReset ? 'btn-loss' : 'chip';
+          els.rstBtn.textContent = ui.confirmReset ? 'Confirm Reset?' : 'Reset All Stats';
+
+          clr(els.hList);
+          if (!state.history.length) {
+            els.hList.appendChild(el('div', 'sm', 'No matches logged yet.'));
+            return;
+          }
+          state.history.forEach(function (item, idx) {
+            var r = el('div', 'hrow');
+            var left = el('div', 'row');
+            var tag = el('span', 'font-d', item.res);
+            tag.style.color = item.res === 'WIN' ? '#34d399' : (item.res === 'LOSS' ? '#fb7185' : '#94a3b8');
+            var dt = el('span', '', (item.delta >= 0 ? '+' : '') + item.delta + ' RR · ' + item.rank + ' (' + item.rr + ')');
+            left.appendChild(tag); left.appendChild(dt);
+            var right = el('div', 'row');
+            right.appendChild(el('span', 'sm', item.time || ''));
+            var del = el('button', 'mini-btn', '×'); del.type = 'button';
+            del.addEventListener('click', function () {
+              ui.deleted = { idx: idx, item: state.history.splice(idx, 1)[0] };
+              saveState(); renderStats(); toast('Match removed', true);
+            });
+            right.appendChild(del);
+            r.appendChild(left); r.appendChild(right);
+            els.hList.appendChild(r);
+          });
+        }
+        function renderAll() {
+          renderHeader(); renderHero(); renderPreview(); renderSbCard(); renderGlow(); renderSocials(); renderStats();
+        }
+
+        /* Build Dashboard DOM */
+        function card(title) {
+          var c = el('section', 'card'); c.appendChild(el('h2', 'ctitle', title)); return c;
+        }
+        function buildDashboard() {
+          var app = document.getElementById('app'); clr(app); app.classList.remove('hidden');
+
+          /* 1. Top Header */
+          var hdr = el('header', 'hdr');
+          var br = el('div', 'row');
+          var bt = el('span', 'font-d', 'JAATOG'); bt.style.cssText = 'font-size:17px;font-weight:700;color:#fff;';
+          els.syncPill = el('span', 'sync-pill');
+          els.syncPill.appendChild(el('span', 'dot'));
+          els.syncTxt = el('span', '', 'LOGIN TO SYNC');
+          els.syncPill.appendChild(els.syncTxt);
+          br.appendChild(bt); br.appendChild(els.syncPill);
+          var launchBtn = el('button', 'btn-red', 'Launch Overlay'); launchBtn.type = 'button';
+          launchBtn.addEventListener('click', function () {
+            ui.fs = true;
+            var fm = document.getElementById('fsModal'), fs = document.getElementById('fsStage');
+            fm.classList.remove('hidden');
+            if (!pills.fs) { clr(fs); pills.fs = createPillWidget(fs); }
+            updatePillWidget(pills.fs); updateScales();
+          });
+          hdr.appendChild(br); hdr.appendChild(launchBtn); app.appendChild(hdr);
+
+          /* 2. Hero Card & Quick Match / RR Controls */
+          var hc = card('Rank & Quick Match Controls');
+          var hTop = el('div', 'row-sb mb');
+          var hL = el('div', 'row');
+          els.heroIcon = el('div'); hL.appendChild(els.heroIcon);
+          var hInfo = el('div');
+          els.heroRank = el('div', 'font-d'); els.heroRank.style.cssText = 'font-size:19px;font-weight:700;';
+          els.heroRR = el('div', 'sm'); els.heroRR.style.color = '#e2e8f0';
+          hInfo.appendChild(els.heroRank); hInfo.appendChild(els.heroRR);
+          hL.appendChild(hInfo);
+          var hR = el('div'); hR.style.textAlign = 'right';
+          var wlBox = el('div', 'row'); wlBox.style.justifyContent = 'flex-end';
+          var wM = el('button', 'mini-btn', '-'); wM.type = 'button'; wM.addEventListener('click', function () { state.wins = Math.max(0, state.wins - 1); saveState(); renderAll(); schedPush(150); });
+          els.heroW = el('span', 'font-d', '0W'); els.heroW.style.color = '#34d399';
+          var wP = el('button', 'mini-btn', '+'); wP.type = 'button'; wP.addEventListener('click', function () { state.wins += 1; saveState(); renderAll(); schedPush(150); });
+          var lM = el('button', 'mini-btn', '-'); lM.type = 'button'; lM.addEventListener('click', function () { state.losses = Math.max(0, state.losses - 1); saveState(); renderAll(); schedPush(150); });
+          els.heroL = el('span', 'font-d', '0L'); els.heroL.style.color = '#fb7185';
+          var lP = el('button', 'mini-btn', '+'); lP.type = 'button'; lP.addEventListener('click', function () { state.losses += 1; saveState(); renderAll(); schedPush(150); });
+          wlBox.appendChild(wM); wlBox.appendChild(els.heroW); wlBox.appendChild(wP);
+          wlBox.appendChild(lM); wlBox.appendChild(els.heroL); wlBox.appendChild(lP);
+          els.heroTRR = el('div', 'sm mt');
+          hR.appendChild(wlBox); hR.appendChild(els.heroTRR);
+          hTop.appendChild(hL); hTop.appendChild(hR); hc.appendChild(hTop);
+
+          var nameRow = el('div', 'row mb');
+          els.nameInp = el('input'); els.nameInp.type = 'text'; els.nameInp.placeholder = 'Player Name';
+          els.nameInp.addEventListener('input', function () { state.playerName = els.nameInp.value || 'JAATOG'; saveState(); renderPreview(); schedPush(400); });
+          var rstToday = el('button', 'chip', 'Reset Today'); rstToday.type = 'button'; rstToday.style.whiteSpace = 'nowrap';
+          rstToday.addEventListener('click', function () { state.wins = 0; state.losses = 0; state.todayRR = 0; state.todayDate = todayStr(); saveState(); renderAll(); schedPush(150); toast('Today W/L/RR reset'); });
+          nameRow.appendChild(els.nameInp); nameRow.appendChild(rstToday); hc.appendChild(nameRow);
+
+          var act3 = el('div', 'g3 mb');
+          var bWin = el('button', 'btn-win', '+ WIN (+20)'); bWin.type = 'button'; bWin.addEventListener('click', function () { applyRRDelta(20, 'WIN'); });
+          var bLoss = el('button', 'btn-loss', '- LOSS (-18)'); bLoss.type = 'button'; bLoss.addEventListener('click', function () { applyRRDelta(-18, 'LOSS'); });
+          var bDraw = el('button', 'chip', 'DRAW (0)'); bDraw.type = 'button'; bDraw.addEventListener('click', function () { applyRRDelta(0, 'DRAW'); });
+          act3.appendChild(bWin); act3.appendChild(bLoss); act3.appendChild(bDraw); hc.appendChild(act3);
+
+          var qRow = el('div', 'g6 mb');
+          [15, 20, 25, -15, -18, -20].forEach(function (d) {
+            var b = el('button', 'chip ' + (d > 0 ? 'on-win' : 'on'), (d > 0 ? '+' : '') + d); b.type = 'button';
+            b.addEventListener('click', function () { applyRRDelta(d); });
+            qRow.appendChild(b);
+          });
+          hc.appendChild(qRow);
+
+          els.autoWlBtn = el('button', 'chip mb'); els.autoWlBtn.type = 'button'; els.autoWlBtn.style.width = '100%';
+          els.autoWlBtn.addEventListener('click', function () { state.autoWL = !state.autoWL; saveState(); renderHero(); });
+          hc.appendChild(els.autoWlBtn);
+
+          els.rGrid = el('div', 'g5 mb'); hc.appendChild(els.rGrid);
+          els.dGrid = el('div', 'g4 mb'); hc.appendChild(els.dGrid);
+
+          var rrRow = el('div', 'row mb');
+          els.rrSlider = el('input'); els.rrSlider.type = 'range'; els.rrSlider.min = 0; els.rrSlider.max = 100;
+          els.rrSlider.addEventListener('input', function () {
+            state.rr = parseInt(els.rrSlider.value, 10) || 0;
+            els.heroRR.textContent = state.rr + ' RR';
+            els.rrInp.value = state.rr;
+            renderPreview();
+          });
+          els.rrSlider.addEventListener('change', function () { commitDirectRR(els.rrSlider.value); });
+          els.rrInp = el('input'); els.rrInp.type = 'number'; els.rrInp.style.width = '74px';
+          var rrApp = el('button', 'chip on', 'Apply'); rrApp.type = 'button';
+          rrApp.addEventListener('click', function () { commitDirectRR(els.rrInp.value); });
+          rrRow.appendChild(els.rrSlider); rrRow.appendChild(els.rrInp); rrRow.appendChild(rrApp);
+          hc.appendChild(rrRow);
+
+          var tg = el('div', 'g2');
+          els.tDiv = el('button', 'chip'); els.tDiv.type = 'button'; els.tDiv.addEventListener('click', function () { state.showDiv = !state.showDiv; saveState(); renderAll(); schedPush(150); });
+          els.tBadge = el('button', 'chip'); els.tBadge.type = 'button'; els.tBadge.addEventListener('click', function () { state.divBadge = !state.divBadge; saveState(); renderAll(); schedPush(150); });
+          els.tTrr = el('button', 'chip'); els.tTrr.type = 'button'; els.tTrr.addEventListener('click', function () { state.showTodayRR = !state.showTodayRR; saveState(); renderAll(); schedPush(150); });
+          els.tIcon = el('button', 'chip'); els.tIcon.type = 'button'; els.tIcon.addEventListener('click', function () { state.iconMode = state.iconMode === 'png' ? 'svg' : 'png'; saveState(); renderAll(); });
+          tg.appendChild(els.tDiv); tg.appendChild(els.tBadge); tg.appendChild(els.tTrr); tg.appendChild(els.tIcon);
+          hc.appendChild(tg);
+          var relIco = el('button', 'chip mt', 'Reload Official Icons'); relIco.type = 'button'; relIco.style.width = '100%';
+          relIco.addEventListener('click', function () { ui.iconBust = Date.now(); if (pills.preview) { pills.preview.lastIconUrl = ''; } renderAll(); toast('Icons reloaded'); });
+          hc.appendChild(relIco);
+          app.appendChild(hc);
+
+          /* 3. Live Overlay Preview Card */
+          var pc = card('Live Overlay Preview');
+          var bgRow = el('div', 'g4 mb'); els.bgBtns = {};
+          ['grid', 'dark', 'chroma', 'transp'].forEach(function (bg) {
+            var b = el('button', 'chip', bg.toUpperCase()); b.type = 'button';
+            b.addEventListener('click', function () { state.backdrop = bg; saveState(); renderPreview(); });
+            els.bgBtns[bg] = b; bgRow.appendChild(b);
+          });
+          pc.appendChild(bgRow);
+          els.prevStage = el('div', 'preview-stage bg-grid mb');
+          pills.preview = createPillWidget(els.prevStage);
+          pc.appendChild(els.prevStage);
+
+          var scTop = el('div', 'row-sb');
+          scTop.appendChild(el('span', 'sm', 'SCALE'));
+          els.scaleLbl = el('span', 'sm', 'Auto (Cap 100%)');
+          scTop.appendChild(els.scaleLbl); pc.appendChild(scTop);
+          els.scaleSl = el('input'); els.scaleSl.type = 'range'; els.scaleSl.min = 60; els.scaleSl.max = 140;
+          els.scaleSl.addEventListener('input', function () { state.scale = parseInt(els.scaleSl.value, 10) || 100; saveState(); renderPreview(); schedPush(250); });
+          pc.appendChild(els.scaleSl);
+
+          els.autoScBtn = el('button', 'chip mt'); els.autoScBtn.type = 'button'; els.autoScBtn.style.width = '100%';
+          els.autoScBtn.addEventListener('click', function () { state.autoScale = !state.autoScale; saveState(); renderPreview(); schedPush(150); });
+          pc.appendChild(els.autoScBtn);
+
+          var fxRow = el('div', 'g2 mt');
+          var fp = el('button', 'chip on-win', 'Test Promo Flash'); fp.type = 'button'; fp.addEventListener('click', function () { fireFx('promo', true, true); });
+          var fd = el('button', 'chip on', 'Test Demo Flash'); fd.type = 'button'; fd.addEventListener('click', function () { fireFx('demo', true, true); });
+          fxRow.appendChild(fp); fxRow.appendChild(fd); pc.appendChild(fxRow);
+          app.appendChild(pc);
+
+          /* 4. Live Cloud Sync (Supabase) Card */
+          var sbc = card('Live Cloud Sync (Supabase)');
+          els.sbOut = el('div');
+          var emInp = el('input'); emInp.type = 'email'; emInp.placeholder = 'Supabase Email'; emInp.className = 'mb';
+          var pwInp = el('input'); pwInp.type = 'password'; pwInp.placeholder = 'Password'; pwInp.className = 'mb';
+          var siBtn = el('button', 'btn-red', 'Sign In & Enable Auto-Sync'); siBtn.type = 'button'; siBtn.style.width = '100%';
+          siBtn.addEventListener('click', function () { sbSignIn(emInp.value.trim(), pwInp.value); });
+          els.sbOut.appendChild(emInp); els.sbOut.appendChild(pwInp); els.sbOut.appendChild(siBtn);
+          sbc.appendChild(els.sbOut);
+
+          els.sbIn = el('div', 'hidden');
+          var sbInfo = el('div', 'row-sb mb');
+          var sbLeft = el('div');
+          els.sbEmailLbl = el('div', '', ''); els.sbEmailLbl.style.fontWeight = '600';
+          els.sbSyncLbl = el('div', 'sm', '');
+          sbLeft.appendChild(els.sbEmailLbl); sbLeft.appendChild(els.sbSyncLbl);
+          els.sbAutoBtn = el('button', 'chip', 'AUTO ON'); els.sbAutoBtn.type = 'button';
+          els.sbAutoBtn.addEventListener('click', function () { state.autoPush = !state.autoPush; saveState(); renderSbCard(); });
+          sbInfo.appendChild(sbLeft); sbInfo.appendChild(els.sbAutoBtn);
+          var sbBtns = el('div', 'g3');
+          var pNow = el('button', 'btn-red', 'Push Now'); pNow.type = 'button'; pNow.addEventListener('click', function () { sbPush(false); toast('Pushing...'); });
+          var plNow = el('button', 'chip', 'Pull Now'); plNow.type = 'button'; plNow.addEventListener('click', function () { sbPull(false, true); });
+          var soBtn = el('button', 'chip', 'Sign Out'); soBtn.type = 'button'; soBtn.addEventListener('click', function () { sess = null; saveSess(); ui.syncMsg = 'LOGIN TO SYNC'; renderHeader(); renderSbCard(); toast('Signed out'); });
+          sbBtns.appendChild(pNow); sbBtns.appendChild(plNow); sbBtns.appendChild(soBtn);
+          els.sbIn.appendChild(sbInfo); els.sbIn.appendChild(sbBtns);
+          sbc.appendChild(els.sbIn);
+
+          var advBtn = el('button', 'chip mt', 'Advanced Settings'); advBtn.type = 'button'; advBtn.style.width = '100%';
+          advBtn.addEventListener('click', function () { ui.advSb = !ui.advSb; renderSbCard(); });
+          sbc.appendChild(advBtn);
+          els.sbAdvBox = el('div', 'hidden');
+          var uInp = el('input'); uInp.type = 'text'; uInp.value = state.sbUrl; uInp.className = 'mb';
+          var kInp = el('input'); kInp.type = 'text'; kInp.value = state.sbKey; kInp.className = 'mb';
+          var svAdv = el('button', 'chip on', 'Save Supabase Settings'); svAdv.type = 'button'; svAdv.style.width = '100%';
+          svAdv.addEventListener('click', function () { state.sbUrl = uInp.value.trim() || SB_DEFAULT_URL; state.sbKey = kInp.value.trim() || SB_DEFAULT_KEY; saveState(); toast('Saved'); });
+          els.sbAdvBox.appendChild(uInp); els.sbAdvBox.appendChild(kInp); els.sbAdvBox.appendChild(svAdv);
+          sbc.appendChild(els.sbAdvBox);
+          app.appendChild(sbc);
+
+          /* 5. Permanent StreamChamp Link Card */
+          var lc = card('Permanent StreamChamp Link');
+          var baseLink = window.location.origin + window.location.pathname + '?view=overlay&clean=1';
+          lc.appendChild(el('div', 'url-box mb', baseLink));
+          var lRow = el('div', 'g2');
+          var cpBtn = el('button', 'btn-red', 'Copy Permanent Link'); cpBtn.type = 'button';
+          cpBtn.addEventListener('click', function () {
+            try {
+              var ta = document.createElement('textarea'); ta.value = baseLink; document.body.appendChild(ta);
+              ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+              toast('Permanent Link copied!');
+            } catch (e) { toast('Copy failed'); }
+          });
+          var dbBtn = el('button', 'chip', 'Open Debug (&debug=1)'); dbBtn.type = 'button';
+          dbBtn.addEventListener('click', function () { window.open(baseLink + '&debug=1', '_blank'); });
+          lRow.appendChild(cpBtn); lRow.appendChild(dbBtn); lc.appendChild(lRow);
+          app.appendChild(lc);
+
+          /* 6. Glow & Blink Controls Card */
+          var gc = card('Glow & Blink Controls');
+          els.gOnBtn = el('button', 'chip mb'); els.gOnBtn.type = 'button'; els.gOnBtn.style.width = '100%';
+          els.gOnBtn.addEventListener('click', function () { state.glowEnabled = !state.glowEnabled; saveState(); renderGlow(); renderPreview(); schedPush(150); });
+          gc.appendChild(els.gOnBtn);
+          var giTop = el('div', 'row-sb'); giTop.appendChild(el('span', 'sm', 'GLOW INTENSITY')); els.gIntLbl = el('span', 'sm', '70%'); giTop.appendChild(els.gIntLbl); gc.appendChild(giTop);
+          els.gIntSl = el('input'); els.gIntSl.type = 'range'; els.gIntSl.min = 0; els.gIntSl.max = 100;
+          els.gIntSl.addEventListener('input', function () { state.glowIntensity = parseInt(els.gIntSl.value, 10) || 0; saveState(); renderGlow(); renderPreview(); schedPush(250); });
+          gc.appendChild(els.gIntSl);
+          var gcRow = el('div', 'g5 mt mb'); els.gColBtns = {};
+          GLOW_COLORS.forEach(function (c) {
+            var b = el('button', 'chip', c.label); b.type = 'button';
+            b.addEventListener('click', function () { state.glowColor = c.id; saveState(); renderGlow(); renderPreview(); schedPush(150); });
+            els.gColBtns[c.id] = b; gcRow.appendChild(b);
+          });
+          gc.appendChild(gcRow);
+          els.gBlinkBtn = el('button', 'chip mb'); els.gBlinkBtn.type = 'button'; els.gBlinkBtn.style.width = '100%';
+          els.gBlinkBtn.addEventListener('click', function () { state.glowBlink = !state.glowBlink; saveState(); renderGlow(); renderPreview(); schedPush(150); });
+          gc.appendChild(els.gBlinkBtn);
+          var gsRow = el('div', 'g3'); els.gSpBtns = {};
+          [{ id: 'slow', l: 'Slow (3s)' }, { id: 'normal', l: 'Normal (1.8s)' }, { id: 'fast', l: 'Fast (0.9s)' }].forEach(function (sp) {
+            var b = el('button', 'chip', sp.l); b.type = 'button';
+            b.addEventListener('click', function () { state.glowBlinkSpeed = sp.id; saveState(); renderGlow(); renderPreview(); schedPush(150); });
+            els.gSpBtns[sp.id] = b; gsRow.appendChild(b);
+          });
+          gc.appendChild(gsRow);
+          app.appendChild(gc);
+
+          /* 7. Social Badge & Handles Card */
+          var sc = card('Social Badge & Handles');
+          var sTop = el('div', 'g2 mb');
+          els.sShowBtn = el('button', 'chip'); els.sShowBtn.type = 'button'; els.sShowBtn.addEventListener('click', function () { state.socialShow = !state.socialShow; saveState(); renderSocials(); renderPreview(); schedPush(150); });
+          els.sPosBtn = el('button', 'chip'); els.sPosBtn.type = 'button'; els.sPosBtn.addEventListener('click', function () { state.socialPos = state.socialPos === 'inline' ? 'bottom' : 'inline'; saveState(); renderSocials(); renderPreview(); schedPush(150); });
+          sTop.appendChild(els.sShowBtn); sTop.appendChild(els.sPosBtn); sc.appendChild(sTop);
+          var sMid = el('div', 'g2 mb');
+          els.sRotBtn = el('button', 'chip'); els.sRotBtn.type = 'button'; els.sRotBtn.addEventListener('click', function () { state.socialAutoRotate = !state.socialAutoRotate; setupRot(); saveState(); renderSocials(); schedPush(150); });
+          var sDefBtn = el('button', 'chip', 'Reset Defaults'); sDefBtn.type = 'button';
+          sDefBtn.addEventListener('click', function () { state.socialHandles = JSON.parse(JSON.stringify(DEF.socialHandles)); saveState(); renderSocials(); renderPreview(); schedPush(150); toast('Handles reset'); });
+          sMid.appendChild(els.sRotBtn); sMid.appendChild(sDefBtn); sc.appendChild(sMid);
+          var sSec = el('div', 'g4 mb'); els.sSecBtns = {};
+          [4, 6, 8, 10].forEach(function (sec) {
+            var b = el('button', 'chip', sec + 's'); b.type = 'button';
+            b.addEventListener('click', function () { state.socialRotateSec = sec; setupRot(); saveState(); renderSocials(); schedPush(150); });
+            els.sSecBtns[sec] = b; sSec.appendChild(b);
+          });
+          sc.appendChild(sSec);
+          els.sRows = {};
+          SOCIALS.forEach(function (sp) {
+            var row = el('div', 'srow');
+            var sb = el('button', 'chip'); sb.type = 'button'; sb.style.padding = '7px';
+            sb.appendChild(makeSocialSvg(sp.id, 15));
+            sb.addEventListener('click', function () { state.socialPlatform = sp.id; saveState(); renderSocials(); renderPreview(); schedPush(150); });
+            var inp = el('input'); inp.type = 'text'; inp.placeholder = sp.name + ' handle';
+            inp.addEventListener('input', function () { state.socialHandles[sp.id] = inp.value; saveState(); renderPreview(); schedPush(350); });
+            var rb = el('button', 'chip', 'Rot ON'); rb.type = 'button';
+            rb.addEventListener('click', function () {
+              var i = state.socialRotateList.indexOf(sp.id);
+              if (i !== -1) {
+                if (state.socialRotateList.length <= 1) { toast('Keep at least 1 platform'); return; }
+                state.socialRotateList.splice(i, 1);
+              } else {
+                state.socialRotateList.push(sp.id);
+              }
+              setupRot(); saveState(); renderSocials(); schedPush(150);
+            });
+            row.appendChild(sb); row.appendChild(inp); row.appendChild(rb);
+            sc.appendChild(row);
+            els.sRows[sp.id] = { selBtn: sb, inp: inp, rotBtn: rb };
+          });
+          app.appendChild(sc);
+
+          /* 8. Stats & Match History Card */
+          var stc = card('Stats & Match History');
+          els.kpis = el('div', 'g4 mb'); stc.appendChild(els.kpis);
+          els.chart = el('div', 'chart-box hidden'); stc.appendChild(els.chart);
+          var stAct = el('div', 'g2 mb');
+          els.clrBtn = el('button', 'chip', 'Clear History'); els.clrBtn.type = 'button';
+          els.clrBtn.addEventListener('click', function () {
+            if (!ui.confirmClear) {
+              ui.confirmClear = true; renderStats();
+              if (timers.clrC) { clearTimeout(timers.clrC); }
+              timers.clrC = setTimeout(function () { ui.confirmClear = false; timers.clrC = null; renderStats(); }, 4000);
+              return;
+            }
+            ui.confirmClear = false; if (timers.clrC) { clearTimeout(timers.clrC); timers.clrC = null; }
+            state.history = []; ui.deleted = null; saveState(); renderStats(); toast('History cleared');
+          });
+          els.rstBtn = el('button', 'chip', 'Reset All Stats'); els.rstBtn.type = 'button';
+          els.rstBtn.addEventListener('click', function () {
+            if (!ui.confirmReset) {
+              ui.confirmReset = true; renderStats();
+              if (timers.rstC) { clearTimeout(timers.rstC); }
+              timers.rstC = setTimeout(function () { ui.confirmReset = false; timers.rstC = null; renderStats(); }, 4000);
+              return;
+            }
+            ui.confirmReset = false; if (timers.rstC) { clearTimeout(timers.rstC); timers.rstC = null; }
+            state.wins = 0; state.losses = 0; state.todayRR = 0; state.todayDate = todayStr(); state.history = []; ui.deleted = null;
+            ui.lastAppliedSig = stateSig(state);
+            saveState(); renderAll();
+            if (sess && sess.access_token) {
+              if (timers.push) { clearTimeout(timers.push); timers.push = null; }
+              sbPush(false);
+            }
+            toast('All stats & history reset!');
+          });
+          stAct.appendChild(els.clrBtn); stAct.appendChild(els.rstBtn); stc.appendChild(stAct);
+          els.hList = el('div', 'hlist'); stc.appendChild(els.hList);
+          app.appendChild(stc);
+        }
+
+        /* Init */
+        function init() {
+          var q = window.location.search || '';
+          ui.clean = q.indexOf('view=overlay') !== -1 && q.indexOf('clean=1') !== -1;
+          ui.debug = q.indexOf('debug=1') !== -1;
+          loadState();
+          loadSess();
+          ui.lastAppliedSig = stateSig(state);
+
+          document.getElementById('fsClose').addEventListener('click', function () {
+            ui.fs = false; document.getElementById('fsModal').classList.add('hidden');
+          });
+          window.addEventListener('resize', updateScales);
           try {
             if (typeof ResizeObserver !== 'undefined') {
-              ro = new ResizeObserver(schedScale);
-              ro.observe(document.getElementById('cleanStage'));
-              ro.observe(document.getElementById('fsOv'));
+              ro = new ResizeObserver(updateScales);
+              ro.observe(document.documentElement);
             }
           } catch (e) {}
 
           if (ui.clean) {
             document.documentElement.classList.add('clean-mode');
             document.body.classList.add('clean-mode');
-            document.getElementById('app').classList.add('hidden');
-            ui.lastAppliedSig = stateSig();
-            renderClean(); setupRot();
-            var kick = function () { sbPull(true, nextPoll); };
-            document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { kick(); } });
-            window.addEventListener('focus', kick);
-            window.addEventListener('online', kick);
-            sbPull(false, nextPoll);
-            return;
+            renderClean();
+            setupRot();
+            sbPull(true, false);
+            timers.poll = setInterval(function () { sbPull(true, false); }, 2000);
+            window.addEventListener('focus', function () { sbPull(true, false); });
+            window.addEventListener('online', function () { sbPull(true, false); });
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) { sbPull(true, false); } });
+          } else {
+            buildDashboard();
+            renderAll();
+            setupRot();
+            sbPull(false, false);
           }
-
-          buildDashboard();
-          if (ro && els.stage) { try { ro.observe(els.stage); } catch (e) {} }
-          ui.lastAppliedSig = stateSig();
-          renderAll(); setupRot();
-          sbPull(false);
-        } catch (err) {
-          showErr(err && err.message ? err.message : String(err));
+          window.__APP_BOOTED__ = true;
         }
-      }
 
-      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); }
-      else { init(); }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          init();
+        }
+      } catch (err) {
+        if (window.onerror) { window.onerror(err && err.message ? err.message : String(err), 'index.html', 0, 0); }
+      }
     })();
   </script>
 </body>
